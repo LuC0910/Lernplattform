@@ -8,7 +8,7 @@ h1{font-size:clamp(34px,5vw,54px)}.tiles{display:grid;grid-template-columns:repe
 .tiles b{display:block;font-size:21px;margin:7px 0}.tiles small{font-weight:400}.tiles em,.tag{font: bold 13px monospace;letter-spacing:1px;color:#986026}
 header button,.line button{width:auto}label.pick{display:flex;align-items:center;gap:8px;cursor:pointer;background:#eeeae0;border-radius:8px;padding:10px;margin:5px 0}label.pick:has(:checked){background:#b4edda}input[type=checkbox]{width:19px;height:19px;accent-color:#175c53}
 #scene svg{max-height:380px}#hint{min-height:44px}article button{font-size:15px}.hero{background:#153340;color:white;border-radius:20px;padding:22px;margin-top:16px}.hero h1{margin-top:0}.hero .primary{max-width:320px}.hero small{color:#bcddd8}summary{padding:4px}progress{width:100%;accent-color:#238879}button:active{transform:translateY(2px)}.log{background:#e2f2eb;padding:10px;border-radius:10px} 
-header{flex-wrap:wrap}@keyframes zug{to{stroke-dashoffset:-24}}.zugweg{stroke-dasharray:7 5;animation:zug 1.6s linear infinite}@media(prefers-reduced-motion:reduce){.zugweg{animation:none}}#luftboard .on,#planStart .on{color:#102832} @media print{#luftboard{display:none}#luftlog{font-size:13px}}</style><main><div id=app></div></main><script>
+header{flex-wrap:wrap}@keyframes zug{to{stroke-dashoffset:-24}}.zugweg{stroke-dasharray:7 5;animation:zug 1.6s linear infinite}@media(prefers-reduced-motion:reduce){.zugweg{animation:none}}#luftboard .on,#planStart .on{color:#102832} @media print{#luftboard{display:none}#luftlog{font-size:13px}}@media print{#fenAuf{display:none}#fenLog{font-size:13px}} </style><main><div id=app></div></main><script>
 
 const el=id=>document.getElementById(id)
 const faults=[
@@ -45,7 +45,7 @@ function header(t){return '<header><button onclick="home()">Unterdruck-Detektive
 function home(){
  stage=-1;state=[1,0,1,0]
  let n=cases.filter((c,i)=>stats[i]).length
- el('app').innerHTML=header('LF 06 / REVIER WEST')+`<div class="grid hero"><div><h1 style="font-size:clamp(29px,4vw,44px)">Unterdruck-<wbr>Detektive</h1><strong>Lüftungskonzept und Verbrennungsluft prüfen</strong><p>Analysiere die Luftwege, rechne nach und begründe dein Urteil.</p><button class=primary onclick="luftakte()">Rechnerischen Nachweis starten →</button><h2 style="margin-top:22px">Zusatztraining · Messsimulation</h2><small>${n} von 6 Akten gelöst · ${Object.values(stats).reduce((a,b)=>a+b,0)} / 700 Bestpunkte</small><button class=primary onclick="intro(0)">Einstieg in die Messsimulation →</button><button style="margin-top:8px;max-width:320px" onclick="messlabor()">${stats.labor?'✓ ':''}Messlabor starten →</button></div><div id=planStart><b>Vorschau · Haube schalten (m³/h)</b> ${luftPlan(90,35,55,240)}</div></div>
+ el('app').innerHTML=header('LF 06 / REVIER WEST')+`<div class="grid hero"><div><h1 style="font-size:clamp(29px,4vw,44px)">Unterdruck-<wbr>Detektive</h1><strong>Lüftungskonzept und Verbrennungsluft prüfen</strong><p>Analysiere die Luftwege, rechne nach und begründe dein Urteil.</p><button class=primary onclick="luftakte()">1 · Luftbilanz und Gitter →</button><button class=primary onclick="spalt()">2 · Fensterspalt berechnen →</button><h2 style="margin-top:22px">Zusatztraining · Messsimulation</h2><small>${n} von 6 Akten gelöst · ${Object.values(stats).reduce((a,b)=>a+b,0)} / 700 Bestpunkte</small><button class=primary onclick="intro(0)">Einstieg in die Messsimulation →</button><button style="margin-top:8px;max-width:320px" onclick="messlabor()">${stats.labor?'✓ ':''}Messlabor starten →</button></div><div id=planStart><b>Vorschau · Haube schalten (m³/h)</b> ${luftPlan(90,35,55,240)}</div></div>
 <h2 style="margin-top:24px">Messsimulation · Einsatz wählen</h2><div class=tiles>${cases.map(([t,l,desc,a,d],j)=>'<button onclick="begin('+j+')"><em>0'+(j+1)+' / '+['0–1 Fehler','1 Fehler','2 Fehler','0–2 Fehler'][d]+'</em><b>'+t+'</b><small>'+l+' · '+(stats[j]?stats[j]+' / 100 P':'Offen')+'</small></button>').join('')}</div>
 <aside><h2>Klassenmodus</h2>Eine Person startet einen Einsatz und nennt den Code. Mit demselben Code untersucht jede Gruppe die gleiche Störung auf ihrem Gerät.<form onsubmit="join();return false"><input id=key style="padding:12px;width:100%;margin-top:10px" required aria-label="Fallcode" placeholder="z. B. 6-3141" pattern="[1-6]-[0-9]{4}"><button class=primary>Code spielen</button></form></aside><small>Bestwerte bleiben in diesem Browser. Keine Konten oder gemeinsame Rangliste.</small>${notes}`
  scrollTo(0,0)}
@@ -408,7 +408,7 @@ function luftakte(k=0){
  el('luftboard').scrollIntoView({block:'center'})
  }
  if(i===tasks.length){
- box.innerHTML='<h2>Empfehlung formulieren</h2>Begründe mit deinen Zahlen, was erfüllt ist und welche Unterlagen zur Absicherung des gemeinsamen Betriebs fehlen. Warum lässt sich aus cm² kein Volumenstrom ablesen?<textarea id=lufttext placeholder="Meine Begründung …"></textarea><p id=luftdruck style="white-space:pre-wrap;overflow-wrap:anywhere"></p><details><summary>Selbstkontrolle</summary>Flächenvergleich: '+(frei>=150?'erfüllt':'nicht erfüllt – anderen Nachweis oder Anpassung prüfen')+'. Die mechanische Abluft übersteigt die Zuluft um '+(-intensiv)+' m³/h. Ohne Druckdifferenz und Strömungseigenschaften ist der passive Zustrom unbekannt. Schutzkonzept und sicheren gemeinsamen Betrieb fachlich prüfen lassen. Keine Betriebsfreigabe.</details><button class=primary onclick="print()">Nachweis drucken / PDF</button><button onclick="luftakte('+((k+1)%3)+')">Neue Variante →</button>'
+ box.innerHTML='<h2>Empfehlung formulieren</h2>Begründe mit deinen Zahlen, was erfüllt ist und welche Unterlagen zur Absicherung des gemeinsamen Betriebs fehlen. Warum lässt sich aus cm² kein Volumenstrom ablesen?<textarea id=lufttext placeholder="Meine Begründung …"></textarea><p id=luftdruck style="white-space:pre-wrap;overflow-wrap:anywhere"></p><details><summary>Selbstkontrolle</summary>Flächenvergleich: '+(frei>=150?'erfüllt':'nicht erfüllt – anderen Nachweis oder Anpassung prüfen')+'. Die mechanische Abluft übersteigt die Zuluft um '+(-intensiv)+' m³/h. Ohne Druckdifferenz und Strömungseigenschaften ist der passive Zustrom unbekannt. Schutzkonzept und sicheren gemeinsamen Betrieb fachlich prüfen lassen. Keine Betriebsfreigabe.</details><button class=primary onclick="print()">Nachweis drucken / PDF</button><button class=primary onclick="spalt()">Weiter zum Fensterauftrag →</button><button onclick="luftakte('+((k+1)%3)+')">Neue Variante →</button>'
  el('lufttext').oninput=e=>el('luftdruck').textContent=e.target.value
  return}
  let [q,options,answer,hint,calc]=tasks[i]
@@ -424,5 +424,55 @@ function luftakte(k=0){
  }
  }
  step();scrollTo(0,0)
+}
+function spalt(k=0){
+const [v,b,h,c]=[[250,120,110,20],[220,80,120,25],[260,100,125,28]][k]
+const q=v/1.6,A=150+2*(q-50),F=A*1.5,s=10*F/(b+h),m=Math.ceil(s),fmt=x=>x.toLocaleString('de-DE',{maximumFractionDigits:4})
+el('app').innerHTML=header('LF 06 · FENSTER '+(k+1)+'/3')+`<h1>Wie weit muss das Fenster kippen?</h1>
+<p>Eigenständiger Auftrag · Die Haube lässt sich bei gekipptem Fenster einschalten. Prüfe, ob der Kontakt im Rechenmodell zu früh schaltet.</p>
+<div class=grid><div><article id=fenBild><h2>Kippfenster · Seitenansicht</h2>
+<svg viewBox="0 0 320 180" aria-label="Fensterflügel unten gelagert, oben verstellbarer Spalt"><path d="M75 20V160H245" stroke="#92afbd" stroke-width="7" fill="none"/><path id=keil fill="#62e4cd55" stroke="#68e4ce" stroke-width="4"/><circle cx="75" cy="158" r="6" fill="white"/><path id=mass stroke="#ffb15e" stroke-width="3"/><text x="202" y="40" fill="#ffb15e" id=spText></text><text x="202" y="68" fill="white">Spalt oben</text><text x="202" y="128" fill="white">${h} cm hoch</text></svg>
+<label>Fenster kippen · 0–50 mm<input type=range style="width:100%;accent-color:#ffb15e" min=0 max=50 value=0 id=regler></label>
+<p id=kontakt aria-live=polite></p><small>Spalt vergrößert dargestellt. Der Kontakt meldet die Stellung, nicht den Luftstrom.</small></article>
+<aside><h2>Anlagenakte</h2>Raumluftabhängiger Kaminofen · 8,5 kW. Verbrennungsluft laut Bestandsnachweis unabhängig vom Küchenfenster gesichert.<p>Einzige Abluftanlage: Haube mit 90 / 160 / ${v} m³/h. Alle Stufen sind bei Kontaktfreigabe wählbar.</p>Fensterbreite ${b*10} mm · Höhe ${h*10} mm. Oben ein Rechteck, seitlich zwei freie Dreiecke.</aside>
+<details><summary>Formelkarte · Unterrichtsmodell</summary><p>Nur für diese Übungsfälle: fiktive Leistung Q = V̇ / 1,6. Für Q über 50 kW: A = 150 + 2 · (Q − 50) in cm². Zuschlag am Kippfenster: Aꜰ = 1,5 · A.</p>Oben b · s, seitlich je h · s / 2. Zusammen Aꜰ = (b + h) · s. Längen in cm einsetzen. Erst am Schluss auf ganze Millimeter aufrunden.</details></div>
+<div><aside id=fenAuf></aside><aside><h2>Rechennachweis · ${k+1}</h2><div id=fenLog></div><p>Vereinfachtes Buchmodell, keine Betriebsfreigabe. Für reale Anlagen gelten die konkreten Nachweise und Produktvorgaben.</p></aside></div></div>`
+let i=0,seen=false
+let steps=[
+['Ab welchem ganzen Millimeter schaltet der Kontakt erstmals frei?',c,'Verschiebe den Regler millimeterweise. Prüfe auch den Millimeter davor.',c+' mm'],
+['Welche Abluft ist anzusetzen (m³/h)?',v,'Prüfe die höchste freigegebene Stufe. Die Ofenluft ist gesondert gesichert.',v+' m³/h · Ofen separat versorgt'],
+['Fiktive Leistung der Haube (kW)',q,'Teile den Volumenstrom durch 1,6. Nicht die elektrische Leistung gesucht.',v+' : 1,6 = '+fmt(q)+' kW'],
+['Freier Zuluftquerschnitt (cm²)',A,'Erst 50 kW abziehen, dann den Zuschlag zur Grundfläche addieren.',`150 + 2 · (${fmt(q)} − 50) = ${fmt(A)} cm²`],
+['Erforderliche Fensteröffnungsfläche (cm²)',F,'Berücksichtige den Faktor 1,5 genau einmal.',fmt(A)+' · 1,5 = '+fmt(F)+' cm²'],
+['Mindestspalt in ganzen mm, aufgerundet',m,'Teile durch Breite plus Höhe in cm. Multipliziere mit 10 und runde nach oben.',`${fmt(F)} : (${b} + ${h}) · 10 ≈ ${fmt(s)} mm → ${m} mm`],
+['Öffnungsfläche beim ersten Schalten (cm²)',(b+h)*c/10,'Nutze den beobachteten Schaltpunkt, nicht das berechnete Soll.',`(${b} + ${h}) · ${fmt(c/10)} = ${fmt((b+h)*c/10)} cm²`],
+['Was zeigt der Vergleich?',Number(c>=m),'Vergleiche erste Freigabe und Mindestspalt.',`${c} mm ${c<m?'<':c===m?'=':'>'} ${m} mm · ${c<m?'Kontakt schaltet im Modell zu früh. Schaltpunkt fachlich überprüfen lassen.':'Flächenanforderung im Modell erfüllt.'}`]]
+let r=el('regler')
+r.oninput=()=>{
+let x=+r.value
+el('keil').setAttribute('d',`M75 23H${75+x*2.3}L75 158Z`)
+el('mass').setAttribute('d',`M75 14h${x*2.3}`)
+el('spText').textContent=x+' mm'
+el('kontakt').textContent=x<c?'Haube gesperrt':'Kontakt gibt Haube frei'
+if(x>=c)seen=true
+}
+r.oninput()
+function show(){
+let box=el('fenAuf')
+if(i===steps.length){
+box.innerHTML=`<h2>Gegenprobe</h2>Stelle den errechneten Mindestspalt am Fenster ein. Beobachte, ob der Kontakt dort schon freigibt.<button class=primary id=probe>Stellung prüfen</button><p id=ausgabe role=status></p>`
+el('probe').onclick=()=>{el('ausgabe').innerHTML=+r.value!==m?'Stelle den Regler auf das berechnete Mindestmaß.':`Mindestmaß erreicht. ${m<c?'Die Haube bleibt bis '+c+' mm gesperrt.':'Die Haube ist bereits freigegeben.'}<button onclick="print()">Nachweis drucken</button><button class=primary onclick="spalt(${(k+1)%3})">Nächster Fall →</button>`}
+return}
+let [title,val,hint,result]=steps[i]
+box.innerHTML=`Schritt ${i+1} / 8<h2>${title}</h2><form id=fenForm>${i===7?'<button value="0">Kontakt schaltet zu früh</button><button value="1">Spalt reicht rechnerisch aus</button>':'<input required inputmode="decimal" aria-label="Ergebnis" id=fenN style="font:inherit;width:100%;padding:12px"><button class=primary>Ergebnis prüfen</button>'}</form><p id=fenMsg role=status></p><details><summary>Tipp</summary>${hint}</details>`
+el('fenForm').onsubmit=e=>{
+e.preventDefault()
+let x=i===7?e.submitter.value:el('fenN').value.trim().replace(',','.')
+if(!seen||!x||Number(x)!==val){el('fenMsg').textContent=!seen?'Öffne zuerst das Fenster bis zur Freigabe.':hint;return}
+el('fenLog').insertAdjacentHTML('beforeend',`<p>${title}<br><b>${result}</b></p>`)
+i++;show()
+}
+}
+show();scrollTo(0,0)
 }
 home()</script></html>
