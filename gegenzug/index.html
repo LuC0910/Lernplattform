@@ -45,8 +45,8 @@ function header(t){return '<header><button onclick="home()">Unterdruck-Detektive
 function home(){
  stage=-1;state=[1,0,1,0]
  let n=cases.filter((c,i)=>stats[i]).length
- el('app').innerHTML=header('LF 06 / REVIER WEST')+`<div class="grid hero"><div><h1 style="font-size:clamp(29px,4vw,44px)">Unterdruck-<wbr>Detektive</h1><strong>Fehlersuche an Lüftungsanlagen und Feuerstätten</strong><p>Vier Schalter, ein Messgerät. Finde heraus, was in der Wohnung nicht stimmt.</p><small>${n} von 6 Akten gelöst · ${Object.values(stats).reduce((a,b)=>a+b,0)} / 700 Bestpunkte</small><button class=primary onclick="intro(0)">Geführter Einstieg →</button><button style="margin-top:8px;max-width:320px" onclick="messlabor()">${stats.labor?'✓ ':''}Messlabor starten →</button></div><div id=scene>${wohnung(state)}</div></div>
-<h2 style="margin-top:24px">Einsatz wählen</h2><div class=tiles>${cases.map(([t,l,desc,a,d],j)=>'<button onclick="begin('+j+')"><em>0'+(j+1)+' / '+['0–1 Fehler','1 Fehler','2 Fehler','0–2 Fehler'][d]+'</em><b>'+t+'</b><small>'+l+' · '+(stats[j]?stats[j]+' / 100 P':'Offen')+'</small></button>').join('')}</div>
+ el('app').innerHTML=header('LF 06 / REVIER WEST')+`<div class="grid hero"><div><h1 style="font-size:clamp(29px,4vw,44px)">Unterdruck-<wbr>Detektive</h1><strong>Lüftungskonzept und Verbrennungsluft prüfen</strong><p>Analysiere die Luftwege, rechne nach und begründe dein Urteil.</p><button class=primary onclick="luftakte()">Rechnerischen Nachweis starten →</button><h2 style="margin-top:22px">Zusatztraining · Messsimulation</h2><small>${n} von 6 Akten gelöst · ${Object.values(stats).reduce((a,b)=>a+b,0)} / 700 Bestpunkte</small><button class=primary onclick="intro(0)">Einstieg in die Messsimulation →</button><button style="margin-top:8px;max-width:320px" onclick="messlabor()">${stats.labor?'✓ ':''}Messlabor starten →</button></div><div id=scene>${wohnung(state)}</div></div>
+<h2 style="margin-top:24px">Messsimulation · Einsatz wählen</h2><div class=tiles>${cases.map(([t,l,desc,a,d],j)=>'<button onclick="begin('+j+')"><em>0'+(j+1)+' / '+['0–1 Fehler','1 Fehler','2 Fehler','0–2 Fehler'][d]+'</em><b>'+t+'</b><small>'+l+' · '+(stats[j]?stats[j]+' / 100 P':'Offen')+'</small></button>').join('')}</div>
 <aside><h2>Klassenmodus</h2>Eine Person startet einen Einsatz und nennt den Code. Mit demselben Code untersucht jede Gruppe die gleiche Störung auf ihrem Gerät.<form onsubmit="join();return false"><input id=key style="padding:12px;width:100%;margin-top:10px" required aria-label="Fallcode" placeholder="z. B. 6-3141" pattern="[1-6]-[0-9]{4}"><button class=primary>Code spielen</button></form></aside><small>Bestwerte bleiben in diesem Browser. Keine Konten oder gemeinsame Rangliste.</small>${notes}`
  scrollTo(0,0)}
 function join(){let [j,r]=el('key').value.split('-');begin(+j-1,+r)}
@@ -369,4 +369,38 @@ function promptVerify(){let r=rows[verified.length];let msg='Gegenprobe '+(verif
 function finish(){
  done=true;let pts=Math.max(25,100-5*Math.max(0,rows.length-3)-10*tips-10*miss);bonus(stage,pts)
  el('app').innerHTML=header('AKTE '+code)+'<h1>'+cases[stage][0]+'</h1><h2>'+pts+' / 100 Punkte</h2><p>'+rows.length+' Messungen · '+miss+' Fehlversuche · '+highest+' von 3 Hilfestufen genutzt</p><aside>'+findings()+'<h2>Prüfbericht · Simulation</h2><table><tr><th>H B F Z</th><th>Soll</th><th>Ist</th><th>Nachher</th></tr>'+rows.map(r=>'<tr><td>'+r.join(' ')+'</td><td>'+fmt(model(r))+'</td><td>'+fmt(model(r,target))+'</td><td>'+fmt(model(r))+'</td></tr>').join('')+'</table><small>Alle Werte in Pa. H Haube, B Bad, F Fenster, Z Klappe. Nachprüfung im Sollzustand, keine Betriebsfreigabe.</small><h2>Welche Spur war entscheidend?</h2>'+reviewEvidence()+'<h2>Meine Begründung</h2><textarea rows=4 placeholder="Welche Messung war entscheidend? Was würde ich der Kundschaft erklären?" oninput="el(\'report\').textContent=this.value"></textarea><p id=report></p><button onclick="print()">Bericht drucken</button><button class=primary onclick="home()">Zum Revier</button></aside>';scrollTo(0,0)}
+function luftakte(k=0){
+ const [w,h,f,z,b,a,ha]=[[200,120,65,90,35,55,240],[180,120,65,100,45,55,180],[250,100,60,120,40,65,210]][k]
+ const frei=w*h*f/10000, normal=z-b-a, intensiv=normal-ha
+ const tasks=[
+ ['Luftweg im Grundbetrieb',['Bad → Flur → Wohnraum','Wohnraum → Flur → Bad und Küche','Haube → Flur → Wohnraum'],1,'Folge der Zuluft bis zu den Abluftventilen.'],
+ ['Was läuft im ungünstigsten dokumentierten Betrieb?',['Nur die Haube','Haube ersetzt das Küchenventil','Beide Abluftventile und Haube auf höchster Stufe'],2,'Die Wohnraumlüftung läuft unabhängig von der Haube.'],
+ ['Freier Querschnitt in cm²',null,frei,'Rechne beide Längen in cm um. Nur der freie Anteil zählt.',w/10+' × '+h/10+' × '+f+'/100 = '+frei+' cm²'],
+ ['Mindestquerschnitt in cm²',null,150,'Siehe Regelkarte: eine direkte Öffnung, nur die Feuerstätte zählt.','8 kW ≤ 50 kW → 150 cm²'],
+ ['Reserve (+) oder Fehlfläche (−) in cm²',null,Number((frei-150).toFixed(2)),'Istfläche minus Mindestfläche.',frei+' − 150 = '+(Number((frei-150).toFixed(2)))+' cm²'],
+ ['Mechanische Bilanz ohne Haube in m³/h',null,normal,'Zuluft minus beide Abluftströme. Interne Überströmung nicht noch einmal addieren.',z+' − '+b+' − '+a+' = '+normal+' m³/h'],
+ ['Mechanische Bilanz mit Haube in m³/h',null,intensiv,'Ziehe vom Grundbetrieb zusätzlich die höchste Abluftstufe ab.',normal+' − '+ha+' = '+intensiv+' m³/h'],
+ ['Ergebnis für die einzelne Öffnung',['Mindestfläche erreicht','Mindestfläche unterschritten'],frei>=150?0:1,'Auch genau der Mindestwert erfüllt das Flächenkriterium.'],
+ ['Was belegt die Bilanz?',['Der Unterdruck in Pa steht fest.','Mehr mechanische Abluft als Zuluft. Die sichere Abgasabführung bleibt offen.','Die Öffnung gleicht die Haube nachweislich aus.'],1,'Es fehlen Druckverhältnisse und tatsächliche passive Nachströmung.']]
+ el('app').innerHTML=header('LF 06 / NACHWEIS 0'+(k+1))+'<h1>Lüftungskonzept prüfen</h1><p>Beim Kochen läuft die Haube, im Wohnzimmer brennt der Ofen. Was belegen die Unterlagen? Prüfe die Öffnung und stelle die mechanischen Luftströme in zwei Betriebszuständen gegenüber.</p><div class=grid><div><article><h2>01 · Luftwege der Wohnung</h2>Außen → Wohnraum <b>+'+z+' m³/h</b><p>Wohnraum ↔ Flur ↔ Küche und Bad<br>Alle Überströmwege offen.</p>Bad → außen <b>'+b+' m³/h</b><br>Küche → außen <b>'+a+' m³/h</b><p>Separate Ablufthaube → außen<br>Stufen: 80 / 140 / '+ha+' m³/h</p>Die Lüftungsanlage läuft auf festen Volumenströmen weiter. Keine Angaben zur Sicherheitsschaltung.</article><aside><h2>02 · Bestandsaufnahme</h2>Raumluftabhängiger Kaminofen im Wohnraum, 8 kW. Eine dauerhaft offene Außenwandöffnung ohne Leitung, '+w+' × '+h+' mm. Laut Datenblatt sind '+f+' % der Fläche frei. Passive Luftströme und Druckwerte sind nicht dokumentiert.</aside><details><summary>Regelkarte · NRW</summary><p>Für die hier gewählte einzelne direkte Öffnung bei insgesamt bis 50 kW: mindestens 150 cm² lichter Querschnitt. Andere Nachweiswege bleiben möglich. Der gemeinsame Betrieb ist gesondert zu beurteilen.</p><a target="_blank" href="https://recht.nrw.de/lrgv/rechtsverordnung/01012019-feuerungsverordnung-feuvo-nrw-1/">FeuVO NRW §§ 3 und 4</a></details></div><div><aside id=luftfrage></aside><aside><h2>Dein Prüfnachweis</h2><div id=luftlog>Noch keine Einträge</div></aside></div></div>'
+ let i=0
+ function step(){
+ let box=el('luftfrage')
+ if(i===tasks.length){
+ box.innerHTML='<h2>Empfehlung formulieren</h2>Begründe mit deinen Zahlen, was erfüllt ist und welche Unterlagen zur Absicherung des gemeinsamen Betriebs fehlen. Warum lässt sich aus cm² kein Volumenstrom ablesen?<textarea id=lufttext placeholder="Meine Begründung …"></textarea><p id=luftdruck style="white-space:pre-wrap;overflow-wrap:anywhere"></p><details><summary>Selbstkontrolle</summary>Flächenvergleich: '+(frei>=150?'erfüllt':'nicht erfüllt – anderen Nachweis oder Anpassung prüfen')+'. Die mechanische Abluft übersteigt die Zuluft um '+(-intensiv)+' m³/h. Ohne Druckdifferenz und Strömungseigenschaften ist der passive Zustrom unbekannt. Schutzkonzept und sicheren gemeinsamen Betrieb fachlich prüfen lassen. Keine Betriebsfreigabe.</details><button class=primary onclick="print()">Nachweis drucken / PDF</button><button onclick="luftakte('+((k+1)%3)+')">Neue Variante →</button>'
+ el('lufttext').oninput=e=>el('luftdruck').textContent=e.target.value
+ return}
+ let [q,options,answer,hint,calc]=tasks[i]
+ box.innerHTML='<small>Schritt '+(i+1)+' / 9</small><h2>'+q+'</h2><form id=luftform>'+(options?options.map((x,j)=>'<button style="margin-bottom:8px" value="'+j+'">'+x+'</button>').join(''):'<input id=luftzahl aria-label="Ergebnis" required placeholder="Zahl mit Vorzeichen, falls negativ" style="width:100%;padding:12px;font:inherit"><button class=primary>Rechnung prüfen</button>')+'</form><p role=status id=luftfeedback></p><details><summary>Tipp</summary>'+hint+'</details>'
+ el('luftform').onsubmit=e=>{
+ e.preventDefault()
+ let val=options?+e.submitter.value:el('luftzahl').value.trim().replace(',','.').replace('−','-')
+ if(val===''||Number(val)!==answer){el('luftfeedback').textContent='Prüfe noch einmal: '+hint;return}
+ if(!i)el('luftlog').innerHTML=''
+ el('luftlog').insertAdjacentHTML('beforeend','<p>'+q+'<br><b>'+(calc||options[answer])+'</b></p>')
+ i++;step()
+ }
+ }
+ step();scrollTo(0,0)
+}
 home()</script></html>
