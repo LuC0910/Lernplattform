@@ -45,13 +45,13 @@ function header(t){return '<header><button onclick="home()">◈ GEGENZUG</button
 function home(){
  stage=-1;state=[1,0,1,0]
  let n=cases.filter((c,i)=>stats[i]).length
- el('app').innerHTML=header('LF 06 / REVIER WEST')+`<div class="grid hero"><div><h1>Auf Spurensuche.</h1><p>Vier Schalter, ein Messgerät. Finde heraus, was in der Wohnung nicht stimmt.</p><small>${n} von 6 Akten gelöst · ${Object.values(stats).reduce((a,b)=>a+b,0)} / 700 Bestpunkte</small><button class=primary onclick="messlabor()">${stats.labor?'✓ ':''}Messlabor starten →</button></div><div id=scene>${wohnung(state)}</div></div>
+ el('app').innerHTML=header('LF 06 / REVIER WEST')+`<div class="grid hero"><div><h1>Auf Spurensuche.</h1><p>Vier Schalter, ein Messgerät. Finde heraus, was in der Wohnung nicht stimmt.</p><small>${n} von 6 Akten gelöst · ${Object.values(stats).reduce((a,b)=>a+b,0)} / 700 Bestpunkte</small><button class=primary onclick="intro(0)">Geführter Einstieg →</button><button style="margin-top:8px;max-width:320px" onclick="messlabor()">${stats.labor?'✓ ':''}Messlabor starten →</button></div><div id=scene>${wohnung(state)}</div></div>
 <h2 style="margin-top:24px">Einsatz wählen</h2><div class=tiles>${cases.map(([t,l,desc,a,d],j)=>'<button onclick="begin('+j+')"><em>0'+(j+1)+' / '+['0–1 Fehler','1 Fehler','2 Fehler','0–2 Fehler'][d]+'</em><b>'+t+'</b><small>'+l+' · '+(stats[j]?stats[j]+' / 100 P':'Offen')+'</small></button>').join('')}</div>
 <aside><h2>Klassenmodus</h2>Eine Person startet einen Einsatz und nennt den Code. Mit demselben Code untersucht jede Gruppe die gleiche Störung auf ihrem Gerät.<form onsubmit="join();return false"><input id=key style="padding:12px;width:100%;margin-top:10px" required aria-label="Fallcode" placeholder="z. B. 6-3141" pattern="[1-6]-[0-9]{4}"><button class=primary>Code spielen</button></form></aside><small>Bestwerte bleiben in diesem Browser. Keine Konten oder gemeinsame Rangliste.</small>${notes}`
  scrollTo(0,0)}
 function join(){let [j,r]=el('key').value.split('-');begin(+j-1,+r)}
 function begin(j,r=Math.floor(Math.random()*10000)){
- stage=j;code=(j+1)+'-'+String(r).padStart(4,'0')
+ level=highest=0;locked=false;stage=j;code=(j+1)+'-'+String(r).padStart(4,'0')
  let [t,l,desc,a,d]=cases[j],single=a.map(k=>[k]),pairs=a.flatMap(k=>a.filter(m=>m>k&&!(k===0&&m===5)).map(m=>[k,m]))
  deck=[ [[],...single],single,pairs,[[],...single,...pairs] ][d]
  target=deck[(r*137+31)%deck.length];state=[0,0,0,0];rows=[];tips=miss=0;repair=done=false;verified=[]
@@ -63,8 +63,8 @@ function begin(j,r=Math.floor(Math.random()*10000)){
 <div class=buttons id=controls></div><button class=primary onclick="measure()">Messung protokollieren</button>
 </article>
 
-<details open><summary>Ermittlungsakte · ${deck.length} mögliche Befunde</summary><p><small>100 Punkte je Fall. Ab der vierten Messung −5, je Fehldiagnose −10, Strategiehilfe einmalig −10. Mindestens 25 Punkte bei Abschluss.</small>Protokolliere mindestens zwei Zustände. Ändere jeweils einen Schalter. Vergleiche Ist und Soll und grenze die Ursache ein.</p>${a.map(k=>'<p><b>'+faults[k][0]+'</b><br>'+faults[k][1]+'</p>').join('')}</details></div>
-<div><aside><h2>Messjournal</h2><small>H Haube · B Bad · F Fenster · Z Klappe<br>0 aus/zu · 1 an/offen · 2 starke Stufe</small><div id=journal></div><p id=hint class=note role=status>Starte mit einer Vergleichsmessung.</p><button id=tip onclick="help()">Messstrategie anzeigen (−10 P)</button></aside>
+<details open><summary>Ermittlungsakte · ${deck.length} mögliche Befunde</summary><p><small>100 Punkte je Fall. Ab der vierten Messung −5, je Fehldiagnose −10, Tipps 1–2 kostenlos, Hilfestufe 3 einmalig −10. Mindestens 25 Punkte bei Abschluss.</small>Protokolliere mindestens zwei Zustände. Ändere jeweils einen Schalter. Vergleiche Ist und Soll und grenze die Ursache ein.</p>${a.map(k=>'<p><b>'+faults[k][0]+'</b><br>'+faults[k][1]+'</p>').join('')}</details></div>
+<div><aside><h2>Messjournal</h2><small>H Haube · B Bad · F Fenster · Z Klappe<br>0 aus/zu · 1 an/offen · 2 starke Stufe</small><div id=journal></div><p id=hint class=note role=status>Starte mit einer Vergleichsmessung.</p><button id=tip onclick="help()">Tipp 1 · Denkanstoß</button><div id=coach aria-live=polite></div></aside>
 <aside id=decision><h2>Deine Diagnose</h2>Markiere alle nachgewiesenen Fehler. ${d===0||d===3?'Bei unauffälligem Befund nichts markieren.':''}
 ${a.map(k=>'<label class=pick><input type=checkbox value="'+k+'">'+faults[k][0]+'</label>').join('')}
 <button class=primary onclick="solve()">Befund prüfen</button><p id=reply role=status></p></aside></div></div>${notes}`
@@ -212,6 +212,27 @@ function messlabor(){scrollTo(0,0);
     'Verschiebe das Messfenster. Finde fünf aufeinanderfolgende Werte mit höchstens 0,2 Pa Spannweite und gib ihren Mittelwert ein.',
     'Die Messkette ist geprüft. Der negative Mittelwert zeigt im Modell: Der Druck im Raum ist niedriger als draußen. Daraus allein folgt keine Betriebsfreigabe.'
   ]
+  const support=[0,0,0]
+  function coaching(){
+    if(step===3)return
+    const level=support[step], delta=drift+trim
+    const block=values.slice(idx,idx+5),hi=Math.max(...block),lo=Math.min(...block)
+    const quiet=values.slice(start,start+5),sum=quiet.reduce((a,b)=>a+b,0)
+    const pair=cables[0]===1&&cables[1]===2
+    const hints=[
+      ['Wenn beide Eingänge denselben Druck sehen, welche Differenz erwartest du? Achte auf das Vorzeichen der Anzeige.',
+       delta===0?'Die Anzeige ist ausgeglichen. Bestätige den Nullpunkt.':'Die Anzeige ist '+(delta>0?'positiv. Nutze die Minustaste.':'negativ. Nutze die Plustaste.')+' Jeder Tastendruck ändert die Anzeige um 0,1 Pa.',
+       'Offset + Korrektur = 0. Hier: '+pa(drift)+' + ('+pa(-drift)+') = 0,0 Pa.'+(delta?' Noch '+Math.abs(delta)+' × '+(delta>0?'−':' +')+' 0,1 Pa.':' Ziel erreicht.')],
+      ['Lies die gewünschte Differenz von links nach rechts. Welcher Druck steht vor dem Minuszeichen?',
+       pair?'Das Vorzeichen passt. Teste die Verbindung.':cables.includes(0)?'Mindestens eine Buchse ist frei. Tippen wechselt zwischen frei, Raum und Außen.':cables[0]===cables[1]?'Gleiche Messorte ergeben 0 Pa. Verwende zwei verschiedene Orte.':'Du misst gerade Außen minus Raum. Tausche die beiden Messorte.',
+       'P+ an Raum, P− an Außen. Weil der Raumdruck in dieser Simulation niedriger liegt, ergibt sich eine negative Differenz. Vertauschte Anschlüsse würden das Vorzeichen umkehren.'],
+      ['Suche den flachsten Abschnitt. Prüfe dort zuerst die Spannweite. Bilde erst danach den Mittelwert.',
+       'Aktuelles Fenster: '+pa(hi)+' − ('+pa(lo)+') = '+pa(hi-lo)+' Pa. '+(hi-lo<=2?'Passend. Addiere alle fünf Werte mit Vorzeichen und teile durch fünf.':'Zu groß. Verschiebe das Fenster nach '+(idx<start?'rechts (später).':'links (früher).')),
+       'Nr. '+(start+1)+'–'+(start+5)+': '+quiet.map(n=>'('+pa(n)+')').join(' + ')+' = '+pa(sum)+' Pa. Mittelwert: '+pa(sum)+' Pa : 5 = '+pa(mid)+' Pa.']
+    ][step]
+    get('Hint').textContent=level?hints[level-1]:''
+    get('Help').textContent=['Denkanstoß','Tipp zu meiner Einstellung',step===2?'Lösung mit Rechenweg zeigen':'Lösung erklären','Hilfe schließen'][level]
+  }
   function draw(){
     root.innerHTML=`<style>#mlLab input{box-sizing:border-box;width:100%;padding:12px;border-radius:8px;font:inherit;accent-color:#ffb15e}#mlLab output{display:block;text-align:center;padding:15px;background:#08222c;border-radius:12px}#mlLab article button:not(.primary){background:#214554;color:#fff}#mlLab .mlPair{display:grid;grid-template-columns:1fr 1fr;gap:8px}#mlLab svg{max-height:264px}#mlLab .mlRead{font:15px monospace;text-align:center;padding:10px 0}</style>
     <div id="mlLab"><h1>Messlabor</h1><p>Virtueller Prüfstand · Keine Anleitung für reale Anlagen</p>
@@ -226,8 +247,10 @@ function messlabor(){scrollTo(0,0);
     <button class="primary" id="mlNext">${['Nullpunkt bestätigen','Verbindung testen','Messfenster sichern','Neue Messreihe'][step]}</button></article>
     <aside><small>${step===3?'ABGESCHLOSSEN':'SCHRITT '+(step+1)+' / 3'}</small><p>${instructions[step]}</p><p class="note" role="status" id="mlMsg"></p>
     <p>${['Der Korrekturwert wird zur Anzeige addiert.','Im Modell liegen beide Messpunkte auf unterschiedlichen Druckniveaus.','Spielregel: Spannweite = höchster minus niedrigster Wert. Die 0,2 Pa sind kein gesetzlicher Grenzwert.','Korrektur: '+pa(trim)+' Pa. P+ Raum, P− Außen. Werte '+(idx+1)+' bis '+(idx+5)+'. Fehlversuche: '+tries+'.'][step]}</p>
+    ${step<3?'<button id="mlHelp" aria-controls="mlHint"></button><p id="mlHint" aria-live="polite"></p>':'<p>Höchste Hilfestufe je Schritt (0–3): '+support.join(' / ')+'.</p><p>Transfer: Würde ein guter Nullabgleich auch eine vertauschte Leitung erkennen? Nein. Gleiche Referenzdrücke ergeben in beiden Richtungen null.</p>'}
     <button id="mlHome">Zur Übersicht</button></aside></div></div>`
     get('Home').onclick=home
+    if(step<3)get('Help').onclick=()=>{support[step]=(support[step]+1)%4;coaching()}
     if(step===0||step===2){
       const slider=get(step?'Window':'Trim')
       slider.oninput=()=>{if(step){idx=+slider.value;get('Mean').value=''}else trim=+slider.value;update()}
@@ -252,6 +275,7 @@ function messlabor(){scrollTo(0,0);
   }
   function update(){
     get('Msg').textContent=''
+    coaching()
     if(step===0){
       get('Dial').textContent=pa(drift+trim)+' Pa'
       get('Art').innerHTML='<p class="mlRead">Korrektur: '+pa(trim)+' Pa</p>'
@@ -283,7 +307,7 @@ function paint(){
 }
 function change(j){if(done&&stage>=0)return;state[j]=(state[j]+1)%(j?2:3);paint()}
 function measure(){
- if(done)return
+ if(done||locked&&!repair)return
  if(repair){
  let r=rows[verified.length]
  if(String(state)!==String(r)){el('hint').textContent='Stelle zuerst H B F Z = '+r.join(' ')+' ein.';return}
@@ -291,24 +315,58 @@ function measure(){
  if(verified.length===rows.length)return finish()
  return promptVerify()}
  if(rows.some(r=>String(r)===String(state))){el('hint').textContent='Schon erfasst. Ändere einen Schalter.';return}
- rows.push([...state]);paint();el('journal').innerHTML=kurve(rows,target)
+ resetHint();rows.push([...state]);paint();el('journal').innerHTML=kurve(rows,target)
  el('hint').textContent=ready()?'Eindeutig belegbar. Stelle deine Diagnose.':possible().length===1?'Noch fehlt eine Gegenprobe. Aktiviere auch bisher ungetestete Funktionen.':possible().length+' Befunde bleiben möglich.'
  el('reply').textContent=''}
-function help(){
- if(ready()){el('hint').textContent='Du hast genügend Belege. Vergleiche die Störungsbilder.';return}
+
+let level=0,highest=0,locked=false
+function intro(n){
+ stage=-1;state=[n?1:0,0,n===2?1:0,0]
+ const t=['Die Ausgangslage','Nur die Haube ändern','Nur das Fenster ändern','Ein Fehler hinter der Anzeige'][n]
+ const msg=['Alle Schalter stehen auf 0. Der Ofen ist im Modell in Betrieb. Der Raumdruck liegt 1 Pa unter dem Außendruck. Was erwartest du, wenn die Haube zusätzlich Luft absaugt?',
+ 'Die Anzeige sinkt von −1 auf −3 Pa. Der Druck im Raum ist jetzt niedriger. Bei unveränderter Haube öffnen wir nur das Fenster. Wird der Wert negativer oder nähert er sich null?',
+ 'Der Druck steigt von −3 auf −1,5 Pa. Die zusätzliche Nachströmung mindert den Unterdruck. Jetzt wiederholen wir diese letzte Messung mit einem blockierten Fensterweg.',
+ 'Trotz des Öffnungsbefehls bleibt der Wert bei −3 Pa. Der Vergleich mit der vorigen Messung zeigt: Die erwartete Wirkung fehlt. Im Einsatz musst du weitere Ursachen ausschließen, bevor du den Defekt benennst.'][n]
+ if(n===3)state[2]=1
+ el('app').innerHTML=header('TRAINING '+(n+1)+' / 4')+'<h1>'+t+'</h1><article id=scene style="pointer-events:none" inert>'+wohnung(state)+'<output>'+fmt(model(state,n===3?[1]:[]))+' Pa</output><small>Raum minus außen · Schaltbild der Simulation</small></article><aside>'+msg+'<button class=primary onclick="'+(n===3?'begin(0)':'intro('+(n+1)+')')+'">'+['Haube einschalten','Fenster öffnen','Blockade simulieren','Ersten Einsatz starten'][n]+'</button></aside>'+notes;scrollTo(0,0)}
+function resetHint(){level=0;el('tip').textContent='Tipp 1 · Denkanstoß';el('coach').innerHTML=''}
+function suggest(){
  let a=possible(),opts=configs.filter(r=>!rows.some(t=>String(t)===String(r)))
  function gain(r){return new Set(a.map(k=>model(r,k))).size+missing().filter(k=>model(r,target)!==model(r)&&model(r,target)!==model(r,target.filter(m=>m!==k))).length}
- opts.sort((x,y)=>gain(y)-gain(x));tips=1;el('tip').textContent='Weitere Spur (kostenlos)'
- el('hint').textContent='Teste H B F Z = '+opts[0].join(' ')+'. Vergleiche die Abweichung mit der letzten Messung.'}
+ let distance=r=>r.filter((v,j)=>v!==(rows.at(-1)||state)[j]).length
+ return opts.sort((x,y)=>gain(y)-gain(x)||distance(x)-distance(y))[0]}
+function help(){
+ if(level===3)return resetHint()
+ level++; highest=Math.max(highest,level)
+ if(level===3)tips=1
+ let last=rows.at(-1),d=last?model(last,target)-model(last):0
+ let msg
+ if(ready()){
+ let a=rows.findIndex(r=>model(r)!==model(r,target))
+ msg=[ 'Die Reihe ist eindeutig. Welche Wirkung fehlt oder tritt unerwartet auf?',a<0?'Alle Werte stimmen mit der Referenz überein. Prüfe, ob die Akte auch einen störungsfreien Zustand zulässt.':'Schau auf Messung '+(a+1)+': Welche Störung erklärt die Richtung der Abweichung? Prüfe deinen Verdacht an allen anderen Zeilen.',reviewEvidence()][level-1]
+ }else{
+ let r=suggest(),names=['Haube','Badlüfter','Fenster','Klappe']
+ let diff=names.filter((n,j)=>r[j]!== (last||state)[j])
+ msg=[!last?'Beginne mit einer Referenz. Wie reagiert die Wohnung ohne zusätzliche Abluft?':d===0?'Soll und Ist stimmen hier überein. Ein klemmendes Bauteil kann unauffällig bleiben, solange es nicht umschalten muss.':d<0?'Der Wert ist negativer als erwartet. Prüfe zusätzliche Absaugung, fehlende Nachströmung oder einen Messversatz.':'Der Unterdruck ist schwächer als erwartet. Prüfe, ob die angeforderte Abluft tatsächlich wirkt.',
+ diff.length?'Verändere gegenüber '+(last?'der letzten Messung':'der aktuellen Stellung')+' gezielt: '+diff.join(', ')+'. Beobachte, ob sich die Abweichung ändert.':'Teste zuerst die aktuelle Stellung.',
+ 'Teste H B F Z = '+r.join(' ')+'. Soll: '+fmt(model(r))+' Pa. <button onclick="setSuggested()">Schalter einstellen</button>'][level-1]}
+ el('coach').innerHTML='<div class=log>'+msg+'</div>'
+ el('tip').textContent=['','Tipp 2 · Spur eingrenzen','Tipp 3 · Konkret werden'+(tips?'':' (−10 P einmalig)'),'Hilfe schließen'][level]}
+function setSuggested(){state=[...suggest()];paint();el('scene').scrollIntoView()}
+function reviewEvidence(){
+ if(!target.length)return '<p>Alle Istwerte treffen den Sollwert. Die Kombination der Messungen schließt alle in dieser Akte modellierten Fehler aus.</p>'
+ return target.map(k=>{
+ let alt=target.filter(i=>i!==k),r=rows.find(r=>model(r,target)!==model(r)&&model(r,target)!==model(r,alt))
+ return '<p><b>'+faults[k][0]+' · Messung '+(rows.indexOf(r)+1)+'</b><br>Ohne diesen Fehler, sonst unverändert: '+fmt(model(r,alt))+' Pa. Gemessen: '+fmt(model(r,target))+' Pa. '+faults[k][1]+'</p>'}).join('')}
 function solve(){
  if(!ready()){el('reply').textContent='Erst zwei verschiedene Messungen, ein eindeutiger Befund und eine sichtbare Abweichung für jeden tatsächlichen Fehler.';return}
  let choice=[...el('decision').querySelectorAll('input:checked')].map(c=>+c.value)
  if(String(choice)!==String(target)){miss++;let mismatch=rows.findIndex(r=>model(r,choice)!==model(r,target));el('reply').textContent=mismatch<0?'Diese Kombination passt nicht zur Fehlerzahl der Akte.':'Deine Vermutung ergibt in Zeile '+(mismatch+1)+' einen Wert von '+fmt(model(rows[mismatch],choice))+' Pa. Prüfe den Unterschied.';return}
- el('decision').innerHTML='<h2>Befund bestätigt</h2>'+findings()+'<button class=primary onclick="verify()">Nachprüfung simulieren →</button>'}
+ locked=true;resetHint();el('tip').hidden=true;el('decision').innerHTML='<h2>Befund bestätigt</h2>'+findings()+'<button class=primary onclick="verify()">Nachprüfung simulieren →</button>'}
 function findings(){return target.map(k=>'<p><b>'+faults[k][0]+'</b><br>'+faults[k][2]+'.</p>').join('')||'Keine der modellierten Störungen nachweisbar. Keine allgemeine Freigabe.'}
 function verify(){repair=true;el('tip').hidden=true;el('decision').innerHTML='<h2>Nachprüfung</h2>Die Werkstatt hat den Sollzustand simuliert. Wiederhole die Messreihe unter denselben Bedingungen.';paint();promptVerify();el('scene').scrollIntoView()}
 function promptVerify(){let r=rows[verified.length];let msg='Gegenprobe '+(verified.length+1)+'/'+rows.length+': H B F Z = '+r.join(' ');el('hint').textContent=msg;el('count').textContent=msg;el('ref').textContent='Soll '+fmt(model(state))+' Pa'}
 function finish(){
  done=true;let pts=Math.max(25,100-5*Math.max(0,rows.length-3)-10*tips-10*miss);bonus(stage,pts)
- el('app').innerHTML=header('AKTE '+code)+'<h1>'+cases[stage][0]+'</h1><h2>'+pts+' / 100 Punkte</h2><p>'+rows.length+' Messungen · '+miss+' Fehlversuche · '+tips+' Strategiehilfe</p><aside>'+findings()+'<h2>Prüfbericht · Simulation</h2><table><tr><th>H B F Z</th><th>Soll</th><th>Ist</th><th>Nachher</th></tr>'+rows.map(r=>'<tr><td>'+r.join(' ')+'</td><td>'+fmt(model(r))+'</td><td>'+fmt(model(r,target))+'</td><td>'+fmt(model(r))+'</td></tr>').join('')+'</table><small>Alle Werte in Pa. H Haube, B Bad, F Fenster, Z Klappe. Nachprüfung im Sollzustand, keine Betriebsfreigabe.</small><h2>Meine Begründung</h2><textarea rows=4 placeholder="Welche Messung war entscheidend? Was würde ich der Kundschaft erklären?" oninput="el(\'report\').textContent=this.value"></textarea><p id=report></p><button onclick="print()">Bericht drucken</button><button class=primary onclick="home()">Zum Revier</button></aside>';scrollTo(0,0)}
+ el('app').innerHTML=header('AKTE '+code)+'<h1>'+cases[stage][0]+'</h1><h2>'+pts+' / 100 Punkte</h2><p>'+rows.length+' Messungen · '+miss+' Fehlversuche · '+highest+' von 3 Hilfestufen genutzt</p><aside>'+findings()+'<h2>Prüfbericht · Simulation</h2><table><tr><th>H B F Z</th><th>Soll</th><th>Ist</th><th>Nachher</th></tr>'+rows.map(r=>'<tr><td>'+r.join(' ')+'</td><td>'+fmt(model(r))+'</td><td>'+fmt(model(r,target))+'</td><td>'+fmt(model(r))+'</td></tr>').join('')+'</table><small>Alle Werte in Pa. H Haube, B Bad, F Fenster, Z Klappe. Nachprüfung im Sollzustand, keine Betriebsfreigabe.</small><h2>Welche Spur war entscheidend?</h2>'+reviewEvidence()+'<h2>Meine Begründung</h2><textarea rows=4 placeholder="Welche Messung war entscheidend? Was würde ich der Kundschaft erklären?" oninput="el(\'report\').textContent=this.value"></textarea><p id=report></p><button onclick="print()">Bericht drucken</button><button class=primary onclick="home()">Zum Revier</button></aside>';scrollTo(0,0)}
 home()</script></html>
