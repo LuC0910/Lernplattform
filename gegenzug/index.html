@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Unterdruck-Detektive – Fehlersuche an Lüftungsanlagen und Feuerstätten</title>
+<!doctype html><html lang="de"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Unterdruck-Detektive – Luftbilanz, Fensterspalt und Druckmessung</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eeeae0;color:#172e37;font:16px/1.45 system-ui}main{max-width:1060px;margin:auto;padding:20px}header,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font:bold 13px monospace;letter-spacing:1px;border-bottom:2px solid;padding-bottom:12px}h1{font-size:clamp(34px,6vw,64px);letter-spacing:-.06em;line-height:1;margin:24px 0 10px}h2{font-size:20px;margin:0 0 10px}p{margin:8px 0 16px}article,aside,details{padding:18px;border-radius:16px;background:#fffdf6;margin-bottom:14px}article{background:#153340;color:white}svg{display:block;width:100%;margin:auto}button,select{cursor:pointer;font:inherit;font-weight:650;border:1px solid #87999a;border-radius:10px;background:transparent;color:inherit;padding:11px;width:100%}button:hover,button:focus-visible{outline:2px solid #e57942}button.on,.primary{background:#ffb15e;color:#132c36;border-color:#ffb15e}.primary{margin-top:12px}button:disabled{opacity:.45;cursor:default}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}small{display:block;font-size:13px}article small{color:#c6dcdc}output{color:#8bf0d5;font:bold 24px monospace}.meter{margin:12px 0}summary{cursor:pointer;font-weight:bold}table{width:100%;border-collapse:collapse;font:14px monospace;text-align:center}td,th{padding:7px 3px;border-bottom:1px solid #d5dad5}td:first-child,th:first-child{text-align:left}.note{border-left:4px solid #ea8536;padding-left:12px}a{color:inherit}select{max-width:100%;font-size:15px}textarea{width:100%;font:inherit;padding:8px}#report{white-space:pre-wrap} .air{stroke-dasharray:8 12;animation:wind 1.4s linear infinite}@keyframes wind{to{stroke-dashoffset:-40}}@media(prefers-reduced-motion:reduce){.air{animation:none}}@media(min-width:800px){.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}}@media(max-width:500px){main{padding:12px}article,aside{padding:13px}button{font-size:14px}}@media print{article,button,details,select,textarea,.hide{display:none}body{background:white}aside{break-inside:avoid}.grid{display:block}}
 
@@ -8,7 +8,7 @@ h1{font-size:clamp(34px,5vw,54px)}.tiles{display:grid;grid-template-columns:repe
 .tiles b{display:block;font-size:21px;margin:7px 0}.tiles small{font-weight:400}.tiles em,.tag{font: bold 13px monospace;letter-spacing:1px;color:#986026}
 header button,.line button{width:auto}label.pick{display:flex;align-items:center;gap:8px;cursor:pointer;background:#eeeae0;border-radius:8px;padding:10px;margin:5px 0}label.pick:has(:checked){background:#b4edda}input[type=checkbox]{width:19px;height:19px;accent-color:#175c53}
 #scene svg{max-height:380px}#hint{min-height:44px}article button{font-size:15px}.hero{background:#153340;color:white;border-radius:20px;padding:22px;margin-top:16px}.hero h1{margin-top:0}.hero .primary{max-width:320px}.hero small{color:#bcddd8}summary{padding:4px}progress{width:100%;accent-color:#238879}button:active{transform:translateY(2px)}.log{background:#e2f2eb;padding:10px;border-radius:10px} 
-header{flex-wrap:wrap}@keyframes zug{to{stroke-dashoffset:-24}}.zugweg{stroke-dasharray:7 5;animation:zug 1.6s linear infinite}@media(prefers-reduced-motion:reduce){.zugweg{animation:none}}#luftboard .on,#planStart .on{color:#102832} @media print{#luftboard{display:none}#luftlog{font-size:13px}}@media print{#fenAuf{display:none}#fenLog{font-size:13px}} </style><main><div id=app></div></main><script>
+header{flex-wrap:wrap}@keyframes zug{to{stroke-dashoffset:-24}}.zugweg{stroke-dasharray:7 5;animation:zug 1.6s linear infinite}@media(prefers-reduced-motion:reduce){.zugweg{animation:none}}#luftboard .on,#planStart .on{color:#102832} @media print{#luftboard{display:none}#luftlog{font-size:13px}}@media print{#fenAuf{display:none}#fenLog{font-size:13px}} #weg,#fenAuf,#luftfrage{overflow-wrap:anywhere}input,textarea{max-width:100%}summary{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #d87b23;outline-offset:2px}@media print{#fenLog p,#luftlog p{break-inside:avoid}aside:has(#fenLog),aside:has(#luftlog){break-inside:auto}}</style><main><div id=app></div></main><script>
 
 const el=id=>document.getElementById(id)
 const faults=[
@@ -33,20 +33,20 @@ function model([h,b,f,z],k=[]){
  return (Math.round(-10*(1+2*h+b)/(1+f+z*.5))-(k.includes(4)?10:0))/10
 }
 const cases=[
-['Nachtschicht','Am Kanal 8','Die Bewohner hören nachts einen Lüfter, obwohl alle Schalter aus sind. Prüfe, ob das Geräusch mit dem Fehler zusammenhängt.',[0,1,2],1],
+['Nachtschicht','Am Kanal 8','Die Bewohner hören nachts einen Lüfter, obwohl alle Schalter aus sind. Das Geräusch ist nur ein Hinweis. Prüfe, welche Störung die Messreihe tatsächlich belegt.',[0,1,2],1],
 ['Hinter der Fassade','Zechenstraße 12','Nach dem Fenstertausch weicht die Messreihe vom alten Protokoll ab. Vergleiche beide Nachströmwege und die Abluft.',[1,2,3,5],1],
 ['Blindflug','Am Förderturm 3','Der Messkoffer ist gerade aus der Werkstatt zurück. Unterscheide einen Anzeigefehler von einem Anlagenfehler.',[0,1,2,3,4,5],1],
 ['Falscher Alarm?','Schachtweg 6','Die Verwaltung meldet eine Störung. Vielleicht ist die Anlage aber unverändert. Belege auch einen unauffälligen Befund.',[0,1,2,3,4,5],0],
 ['Doppelspiel','Hafenbogen 17','Zwei Komponenten reagieren anders als vorgesehen. Manche Effekte können sich gegenseitig verdecken.',[0,1,2,3,5],2],
 ['Die letzte Schicht','Kokereiring 24','Zwischen null und zwei Fehlern ist alles möglich. Prüfe auch das Gerät. Liefere einen nachvollziehbaren Abschlussbericht.',[0,1,2,3,4,5],3]]
 const configs=Array.from({length:24},(_,i)=>[i%3,Math.floor(i/3)%2,Math.floor(i/6)%2,Math.floor(i/12)])
-const notes=`<details><summary>Modellgrenzen und Sicherheit</summary><p>Reines Logikspiel. Alle Druckwerte sind erfunden. Der Modellwert beträgt −(1 + 2H + B) / (1 + F + 0,5Z) Pa, auf Zehntel gerundet. Fehler ändern im Modell Schaltzustände oder die Anzeige. Negative Werte bedeuten geringeren Druck innen, nicht automatisch Abgasaustritt.</p>Keine reale Messanleitung oder Freigabe. Nicht an einer laufenden Feuerstätte nachstellen. <a href="https://recht.nrw.de/lrgv/rechtsverordnung/01012019-feuerungsverordnung-feuvo-nrw-1/">FeuVO NRW § 4 Abs. 2</a></details>`
+const notes=`<details><summary>Modellgrenzen der Drucksimulation</summary><p>Reines Logikspiel. Alle Druckwerte sind erfunden. Der Modellwert beträgt −(1 + 2H + B) / (1 + F + 0,5Z) Pa, auf Zehntel gerundet. Fehler ändern im Modell Schaltzustände oder die Anzeige. Negative Werte bedeuten geringeren Druck innen, nicht automatisch Abgasaustritt.</p>Keine reale Messanleitung oder Freigabe. Nicht an einer laufenden Feuerstätte nachstellen. <a href="https://recht.nrw.de/lrgv/rechtsverordnung/01012019-feuerungsverordnung-feuvo-nrw-1/">FeuVO NRW § 4 Abs. 2</a></details>`
 function header(t){return '<header><button onclick="home()">Unterdruck-Detektive</button><span>'+t+'</span></header>'}
 function home(){
  stage=-1;state=[1,0,1,0]
  let n=cases.filter((c,i)=>stats[i]).length
- el('app').innerHTML=header('LF 06 / REVIER WEST')+`<div class="grid hero"><div><h1 style="font-size:clamp(29px,4vw,44px)">Unterdruck-<wbr>Detektive</h1><strong>Lüftungskonzept und Verbrennungsluft prüfen</strong><p>Analysiere die Luftwege, rechne nach und begründe dein Urteil.</p><button class=primary onclick="luftakte()">1 · Luftbilanz und Gitter →</button><button class=primary onclick="spalt()">2 · Fensterspalt berechnen →</button><h2 style="margin-top:22px">Zusatztraining · Messsimulation</h2><small>${n} von 6 Akten gelöst · ${Object.values(stats).reduce((a,b)=>a+b,0)} / 700 Bestpunkte</small><button class=primary onclick="intro(0)">Einstieg in die Messsimulation →</button><button style="margin-top:8px;max-width:320px" onclick="messlabor()">${stats.labor?'✓ ':''}Messlabor starten →</button></div><div id=planStart><b>Vorschau · Haube schalten (m³/h)</b> ${luftPlan(90,35,55,240)}</div></div>
-<h2 style="margin-top:24px">Messsimulation · Einsatz wählen</h2><div class=tiles>${cases.map(([t,l,desc,a,d],j)=>'<button onclick="begin('+j+')"><em>0'+(j+1)+' / '+['0–1 Fehler','1 Fehler','2 Fehler','0–2 Fehler'][d]+'</em><b>'+t+'</b><small>'+l+' · '+(stats[j]?stats[j]+' / 100 P':'Offen')+'</small></button>').join('')}</div>
+ el('app').innerHTML=header('LF 06 / REVIER WEST')+`<div class="grid hero"><div><h1 style="font-size:clamp(29px,4vw,44px)">Unterdruck-<wbr>Detektive</h1><strong>Lüftungskonzept und Verbrennungsluft prüfen</strong><p>Zwei getrennte Rechenaufträge mit eigenen Anlagendaten. Halte Papier und Taschenrechner bereit. Gib Zahlen ohne Einheit ein, mit Komma oder Punkt.</p><button class=primary onclick="luftakte()">1 · Luftbilanz und Gitter →</button><button class=primary onclick="spalt()">2 · Fensterspalt berechnen →</button><h2 style="margin-top:22px">3 · Druckmessung verstehen</h2><small>${n} von 6 Akten gelöst · ${Object.values(stats).reduce((a,b)=>a+b,0)} / 700 Bestpunkte</small><button class=primary onclick="intro(0)">Einstieg in die Messsimulation →</button><button style="margin-top:8px;max-width:320px" onclick="messlabor()">${stats.labor?'✓ ':''}Messlabor · Gerät einrichten und auswerten →</button></div><div id=planStart><b>Vorschau · Haube schalten (m³/h)</b> ${luftPlan(90,35,55,240)}</div></div>
+<h2 style="margin-top:24px">4 · Messwerte auswerten und Fehler finden</h2><div class=tiles>${cases.map(([t,l,desc,a,d],j)=>'<button onclick="begin('+j+')"><em>0'+(j+1)+' / '+['0–1 Fehler','1 Fehler','2 Fehler','0–2 Fehler'][d]+'</em><b>'+t+'</b><small>'+l+' · '+(stats[j]?stats[j]+' / 100 P':'Offen')+'</small></button>').join('')}</div>
 <aside><h2>Klassenmodus</h2>Eine Person startet einen Einsatz und nennt den Code. Mit demselben Code untersucht jede Gruppe die gleiche Störung auf ihrem Gerät.<form onsubmit="join();return false"><input id=key style="padding:12px;width:100%;margin-top:10px" required aria-label="Fallcode" placeholder="z. B. 6-3141" pattern="[1-6]-[0-9]{4}"><button class=primary>Code spielen</button></form></aside><small>Bestwerte bleiben in diesem Browser. Keine Konten oder gemeinsame Rangliste.</small>${notes}`
  scrollTo(0,0)}
 function join(){let [j,r]=el('key').value.split('-');begin(+j-1,+r)}
@@ -60,10 +60,10 @@ function begin(j,r=Math.floor(Math.random()*10000)){
 <div id=scene></div>${''}
 <small>Tippe auf die Anlage oder nutze die Schalter. Die Animation zeigt Schaltbefehle, keine Messwerte.</small>
 <div class="line meter"><div><small>Raumdruck minus Außendruck</small><output id=reading>— Pa</output></div><small id=ref></small></div>
-<div class=buttons id=controls></div><button class=primary onclick="measure()">Messung protokollieren</button>
+<div class=buttons id=controls></div><button class=primary onclick="measure()">Messung protokollieren</button><div id=weg aria-live=polite style="background:#244654;padding:14px;border-radius:12px;margin-top:12px"></div>
 </article>
 
-<details open><summary>Ermittlungsakte · ${deck.length} mögliche Befunde</summary><p><small>100 Punkte je Fall. Ab der vierten Messung −5, je Fehldiagnose −10, Tipps 1–2 kostenlos, Hilfestufe 3 einmalig −10. Mindestens 25 Punkte bei Abschluss.</small>Protokolliere mindestens zwei Zustände. Ändere jeweils einen Schalter. Vergleiche Ist und Soll und grenze die Ursache ein.</p>${a.map(k=>'<p><b>'+faults[k][0]+'</b><br>'+faults[k][1]+'</p>').join('')}</details></div>
+<details open><summary>Ermittlungsakte · ${deck.length} mögliche Befunde</summary><p><small>100 Punkte je Fall. Ab der vierten Messung −5, je Fehldiagnose −10, Tipps 1–2 kostenlos, Hilfestufe 3 einmalig −10. Mindestens 25 Punkte bei Abschluss.</small>Protokolliere mindestens zwei Zustände. Ändere möglichst nur einen Schalter pro Vergleich. Ein Tipp kann auch einen früheren Zustand als Vergleich nutzen. Vergleiche Ist und Soll und grenze die Ursache ein.</p>${a.map(k=>'<p><b>'+faults[k][0]+'</b><br>'+faults[k][1]+'</p>').join('')}</details></div>
 <div><aside><h2>Messjournal</h2><small>H Haube · B Bad · F Fenster · Z Klappe<br>0 aus/zu · 1 an/offen · 2 starke Stufe</small><div id=journal></div><p id=hint class=note role=status>Starte mit einer Vergleichsmessung.</p><button id=tip onclick="help()">Tipp 1 · Denkanstoß</button><div id=coach aria-live=polite></div></aside>
 <aside id=decision><h2>Deine Diagnose</h2>Markiere alle nachgewiesenen Fehler. ${d===0||d===3?'Bei unauffälligem Befund nichts markieren.':''}
 ${a.map(k=>'<label class=pick><input type=checkbox value="'+k+'">'+faults[k][0]+'</label>').join('')}
@@ -212,7 +212,13 @@ function messlabor(){scrollTo(0,0);
     'Verschiebe das Messfenster. Finde fünf aufeinanderfolgende Werte mit höchstens 0,2 Pa Spannweite und gib ihren Mittelwert ein.',
     'Die Messkette ist geprüft. Der negative Mittelwert zeigt im Modell: Der Druck im Raum ist niedriger als draußen. Daraus allein folgt keine Betriebsfreigabe.'
   ]
-  const support=[0,0,0]
+  const support=[0,0,0],highest=[0,0,0]
+  const guide=[
+    ['1 · Nullpunkt','Anzeige = Sensorversatz + Korrektur','Bei gleichem Druck an beiden Eingängen ist die echte Differenz null. Eine Restanzeige ist hier ein Gerätefehler. Lies den Startwert ab und stelle mit dem Schieber oder den Tasten den Gegenwert ein. Beispiel: +0,5 Pa braucht −0,5 Pa Korrektur.'],
+    ['2 · Anschlüsse','Δp = p(Raum) − p(Außen) = P+ − P−','Tippe auf jedes Feld unter der Grafik: frei → Raum → Außen → frei. Verbinde die Messorte so, dass die Reihenfolge der Drücke zur Formel passt. Ein negativer Wert bedeutet: Am Plusanschluss liegt der niedrigere Druck an.'],
+    ['3 · Auswertung','R = größter Wert − kleinster Wert<br>Mittelwert = (x₁ + x₂ + x₃ + x₄ + x₅) : 5','Die Kurve zeigt 24 Messpunkte von links nach rechts. Höher bedeutet weniger negativ. Verschiebe den markierten Abschnitt mit dem Regler oder den Pfeilen. Die fünf Zahlen darunter sind deine Messwerte in Pa. Suche R ≤ 0,2 Pa und rechne mit den Vorzeichen.'],
+    ['Befund · Vorzeichen lesen','Δp < 0: Raumdruck niedriger als Außendruck','Die Messreihe beschreibt einen simulierten Betriebszustand. Sie liefert weder die Luftmenge in m³/h noch eine Fensterweite in mm. Für die Fensterrechnung brauchst du den Abluftvolumenstrom und die Fenstermaße.']
+  ]
   function coaching(){
     if(step===3)return
     const level=support[step], delta=drift+trim
@@ -235,7 +241,10 @@ function messlabor(){scrollTo(0,0);
   }
   function draw(){
     root.innerHTML=`<style>#mlLab input{box-sizing:border-box;width:100%;padding:12px;border-radius:8px;font:inherit;accent-color:#ffb15e}#mlLab output{display:block;text-align:center;padding:15px;background:#08222c;border-radius:12px}#mlLab article button:not(.primary){background:#214554;color:#fff}#mlLab .mlPair{display:grid;grid-template-columns:1fr 1fr;gap:8px}#mlLab svg{max-height:264px}#mlLab .mlRead{font:15px monospace;text-align:center;padding:10px 0}</style>
-    <div id="mlLab"><h1>Messlabor</h1><p>Virtueller Prüfstand · Keine Anleitung für reale Anlagen</p>
+    <div id="mlLab"><h1>Messlabor</h1><p>Eigenständige Simulation · Kein Prüfverfahren für reale Anlagen</p>
+    <p>Die Ablufthaube läuft bei gleichbleibender Stufe. Ermittle die Druckdifferenz zwischen Wohnraum und Außenluft in Pascal (Pa). Ziel: einen stabilen Abschnitt begründet auswählen und das Vorzeichen erklären.</p>
+    <aside><h2>${guide[step][0]}</h2><p class="note"><b>${guide[step][1]}</b></p>${guide[step][2]}
+    ${step===2?'<details><summary>Beispiel mit anderen Zahlen</summary>−1,2 / −1,1 / −1,3 / −1,2 / −1,2 Pa<br>R = −1,1 − (−1,3) = 0,2 Pa. Die größere Zahl ist die näher an null. Summe = −6,0 Pa. Mittelwert = −6,0 : 5 = −1,2 Pa. Die Grenze für die Spannweite ist nur eine Übungsregel.</details>':''}</aside>
     <div class="grid"><article><small>DRUCKMESSGERÄT &nbsp; / &nbsp; ${['REFERENZ','ANSCHLÜSSE','AUFZEICHNUNG','BEFUND'][step]}</small>
     <h2>${['Nullpunkt einstellen','Messwege verbinden','Ruhephase finden','Messung gesichert'][step]}</h2>
     ${step<2?'<output id="mlDial" aria-live="polite"></output><div id="mlArt"></div>':''}
@@ -243,14 +252,14 @@ function messlabor(){scrollTo(0,0);
     ${step===1?'<div class="mlPair"><button id="mlPlus"></button><button id="mlMinus"></button></div>':''}
     ${step>=2?'<div id="mlPlot"></div><div class="mlRead" id="mlRange"></div>':''}
     ${step===2?'<label for="mlWindow">Start des Messfensters</label><input id="mlWindow" type="range" min="0" max="19" value="0"><div class="mlPair"><button id="mlLeft">← Früher</button><button id="mlRight">Später →</button></div><p><label for="mlMean">Mittelwert in Pa mit Vorzeichen</label><input type="text" id="mlMean" placeholder="z. B. −1,2" autocomplete="off"></p>':''}
-    ${step===3?'<output>'+pa(mid)+' Pa</output>':''}
+    ${step===3?'<output>'+pa(mid)+' Pa</output><p>Summe = '+pa(mid*5)+' Pa · geteilt durch 5 = '+pa(mid)+' Pa. Der Raumdruck liegt somit um '+pa(-mid)+' Pa unter dem Außendruck.</p>':''}
     <button class="primary" id="mlNext">${['Nullpunkt bestätigen','Verbindung testen','Messfenster sichern','Neue Messreihe'][step]}</button></article>
     <aside><small>${step===3?'ABGESCHLOSSEN':'SCHRITT '+(step+1)+' / 3'}</small><p>${instructions[step]}</p><p class="note" role="status" id="mlMsg"></p>
-    <p>${['Der Korrekturwert wird zur Anzeige addiert.','Im Modell liegen beide Messpunkte auf unterschiedlichen Druckniveaus.','Spielregel: Spannweite = höchster minus niedrigster Wert. Die 0,2 Pa sind kein gesetzlicher Grenzwert.','Korrektur: '+pa(trim)+' Pa. P+ Raum, P− Außen. Werte '+(idx+1)+' bis '+(idx+5)+'. Fehlversuche: '+tries+'.'][step]}</p>
-    ${step<3?'<button id="mlHelp" aria-controls="mlHint"></button><p id="mlHint" aria-live="polite"></p>':'<p>Höchste Hilfestufe je Schritt (0–3): '+support.join(' / ')+'.</p><p>Transfer: Würde ein guter Nullabgleich auch eine vertauschte Leitung erkennen? Nein. Gleiche Referenzdrücke ergeben in beiden Richtungen null.</p>'}
-    <button id="mlHome">Zur Übersicht</button></aside></div></div>`
+    <p>${['Der Korrekturwert wird zur Anzeige addiert.','Im Modell liegen beide Messpunkte auf unterschiedlichen Druckniveaus.','Spielregel: Spannweite = höchster minus niedrigster Wert. Die 0,2 Pa sind kein gesetzlicher Grenzwert.','Versatz: '+pa(drift)+' Pa · Korrektur: '+pa(trim)+' Pa. P+ Raum, P− Außen. Werte '+(idx+1)+' bis '+(idx+5)+'. Fehlversuche: '+tries+'.'][step]}</p>
+    ${step<3?'<button id="mlHelp" aria-controls="mlHint"></button><p id="mlHint" aria-live="polite"></p>':'<p>Höchste Hilfestufe je Schritt (0–3): '+highest.join(' / ')+'.</p><p>Transfer: Würde ein guter Nullabgleich auch eine vertauschte Leitung erkennen? Nein. Gleiche Referenzdrücke ergeben in beiden Richtungen null.</p>'}
+    ${step===3?'<button class="primary" onclick="spalt()">Eigener Auftrag: Fensterspalt berechnen →</button>':''}<button id="mlHome">Zur Übersicht</button></aside></div></div>`
     get('Home').onclick=home
-    if(step<3)get('Help').onclick=()=>{support[step]=(support[step]+1)%4;coaching()}
+    if(step<3)get('Help').onclick=()=>{support[step]=(support[step]+1)%4;highest[step]=Math.max(highest[step],support[step]);coaching()}
     if(step===0||step===2){
       const slider=get(step?'Window':'Trim')
       slider.oninput=()=>{if(step){idx=+slider.value;get('Mean').value=''}else trim=+slider.value;update()}
@@ -277,15 +286,17 @@ function messlabor(){scrollTo(0,0);
     get('Msg').textContent=''
     coaching()
     if(step===0){
+      get('Trim').setAttribute('aria-valuetext',pa(trim)+' Pa')
       get('Dial').textContent=pa(drift+trim)+' Pa'
       get('Art').innerHTML='<p class="mlRead">Korrektur: '+pa(trim)+' Pa</p>'
     }else if(step===1){
       get('Plus').textContent='P+ · '+ports[cables[0]]
       get('Minus').textContent='P− · '+ports[cables[1]]
-      get('Dial').textContent=cables.includes(0)?'— Pa':pa((cables[1]-cables[0])*mid)+' Pa'
+      get('Dial').textContent=cables.includes(0)?'— Pa':pa((cables[1]-cables[0])*values[0])+' Pa · Momentwert'
       get('Art').innerHTML=`<svg viewBox="0 0 360 142" aria-hidden="true"><g fill="white" text-anchor="middle" font-size="16"><text x="90" y="24">Raum</text><text x="270" y="24">Außen</text></g>${cables.map((c,i)=>{let x=90+180*i;return '<circle cx="'+x+'" cy="38" r="6" fill="white"/><path stroke="'+(i?'#ffb15e':'#8bf0d5')+'" stroke-width="5" fill="none" d="M'+x+' 135 Q'+x+' 94 '+(c?90+(c-1)*180:x)+' '+(c?38:106)+'"/>'}).join('')}</svg>`
     }else{
       const y=n=>80-(n-mid)*6,part=values.slice(idx,idx+5)
+      if(step===2)get('Window').setAttribute('aria-valuetext','Messpunkte '+(idx+1)+' bis '+(idx+5))
       get('Plot').innerHTML=`<svg viewBox="0 0 366 165" aria-label="Messreihe mit fünf hervorgehobenen Werten"><rect x="${4+idx*15}" y="4" width="73" height="152" fill="#ffb15e" opacity=".23"/><polyline fill="none" stroke="#8bf0d5" stroke-width="2" points="${values.map((n,i)=>(11+i*15)+','+y(n)).join(' ')}"/>${part.map((n,i)=>'<circle cx="'+(11+(idx+i)*15)+'" cy="'+y(n)+'" r="4" fill="#ffb15e"/>').join('')}</svg>`
       get('Range').textContent='Nr. '+(idx+1)+'–'+(idx+5)+' · '+part.map(pa).join(' / ')+' Pa · Spannweite '+pa(Math.max(...part)-Math.min(...part))+' Pa'
     }
@@ -293,12 +304,23 @@ function messlabor(){scrollTo(0,0);
   draw()
 }
 
+
+
 function possible(){return deck.filter(k=>rows.every(r=>model(r,k)===model(r,target)))}
 function missing(){return target.filter(k=>!rows.some(r=>model(r,target)!==model(r)&&model(r,target)!==model(r,target.filter(m=>m!==k))))}
 function ready(){return rows.length>=2&&possible().length===1&&!missing().length}
+function messWeg(){
+const [h,b,f,z]=state,box=el('weg')
+if(!box)return
+let soll=model(state),found=rows.find(r=>String(r)===String(state))
+let last=rows.at(-1),delta=last?state.filter((x,j)=>x!==last[j]).length:0
+let next=repair?'Nachprüfung: Stelle die vier Ziffern oben in der Reihenfolge Haube, Bad, Fenster, Klappe ein. Protokolliere erneut.':locked?'Befund bestätigt. Starte die Nachprüfung bei deiner Diagnose.':ready()?'Die Reihe reicht aus. Wähle die belegten Fehler unter „Deine Diagnose“.':!last?'1 · Alle vier Schalter auf 0 stellen und „Messung protokollieren“ drücken.':found?'Dieser Zustand steht im Journal. Ändere einen Schalter, z. B. die Haubenstufe.':delta===1?'Genau ein Schalter verändert. Protokolliere und vergleiche mit der letzten Zeile.':'Mehrere Änderungen seit der letzten Zeile. Für einen direkten Vergleich ändere nur eine Größe.'
+box.innerHTML=`<strong>${next}</strong><p>H ${h} · B ${b} · F ${f} · Z ${z} &nbsp;|&nbsp; Soll ${fmt(soll)} Pa</p>`+(found&&!repair?`<p>Ist − Soll = ${fmt(model(state,target))} − (${fmt(soll)}) = <b>${fmt(Math.round((model(state,target)-soll)*10)/10)} Pa</b>. ${model(state,target)===soll?'Diese Zeile passt zum Soll. Andere Zustände können trotzdem abweichen.':model(state,target)<soll?'Die Anzeige ist negativer als erwartet. Prüfe zusätzliche Abluft, fehlende Nachströmung oder einen Anzeigefehler.':'Die Anzeige ist weniger negativ als erwartet. Prüfe, ob die angeforderte Abluft tatsächlich wirkt.'}</p>`:'')+`<small>Reine Simulation · Δp = Raumdruck − Außendruck. Pa = Pascal. Je negativer der Wert, desto stärker der Unterdruck. „—“ bedeutet noch nicht gemessen.</small><p>Modellformel für den Sollwert:<br>−(1 + 2H + B) / (1 + F + 0,5Z)<br>= −(${1+2*h+b}) / ${String(1+f+z*.5).replace('.',',')} ≈ ${fmt(soll)} Pa</p><small>H: Haube 0/1/2 · B: Badlüfter · F: Fenster · Z: Zuluftklappe. 0 = aus/zu, 1 = an/offen. Die Konstanten sind Spielwerte, keine Berechnung für reale Anlagen.</small>`
+}
 function paint(){
+ messWeg()
  let [h,b,f,z]=state
- el('scene').innerHTML=wohnung(state)
+ if(!el("scene"))return;el('scene').innerHTML=wohnung(state)
  if(stage<0)return
  el('controls').innerHTML=['Haube · '+h+'/2','Bad · '+(b?'an':'aus'),'Fenster · '+(f?'offen':'zu'),'Klappe · '+(z?'offen':'zu')].map((t,j)=>'<button aria-pressed="'+!!state[j]+'" class="'+(state[j]?'on':'')+'" onclick="change('+j+')">'+t+'</button>').join('')
  el('ref').textContent='Soll '+fmt(model(state))+' Pa'
@@ -362,7 +384,7 @@ function solve(){
  if(!ready()){el('reply').textContent='Erst zwei verschiedene Messungen, ein eindeutiger Befund und eine sichtbare Abweichung für jeden tatsächlichen Fehler.';return}
  let choice=[...el('decision').querySelectorAll('input:checked')].map(c=>+c.value)
  if(String(choice)!==String(target)){miss++;let mismatch=rows.findIndex(r=>model(r,choice)!==model(r,target));el('reply').textContent=mismatch<0?'Diese Kombination passt nicht zur Fehlerzahl der Akte.':'Deine Vermutung ergibt in Zeile '+(mismatch+1)+' einen Wert von '+fmt(model(rows[mismatch],choice))+' Pa. Prüfe den Unterschied.';return}
- locked=true;resetHint();el('tip').hidden=true;el('decision').innerHTML='<h2>Befund bestätigt</h2>'+findings()+'<button class=primary onclick="verify()">Nachprüfung simulieren →</button>'}
+ locked=true;messWeg();resetHint();el('tip').hidden=true;el('decision').innerHTML='<h2>Befund bestätigt</h2>'+findings()+'<button class=primary onclick="verify()">Nachprüfung simulieren →</button>'}
 function findings(){return target.map(k=>'<p><b>'+faults[k][0]+'</b><br>'+faults[k][2]+'.</p>').join('')||'Keine der modellierten Störungen nachweisbar. Keine allgemeine Freigabe.'}
 function verify(){repair=true;el('tip').hidden=true;el('decision').innerHTML='<h2>Nachprüfung</h2>Die Werkstatt hat den Sollzustand simuliert. Wiederhole die Messreihe unter denselben Bedingungen.';paint();promptVerify();el('scene').scrollIntoView()}
 function promptVerify(){let r=rows[verified.length];let msg='Gegenprobe '+(verified.length+1)+'/'+rows.length+': H B F Z = '+r.join(' ');el('hint').textContent=msg;el('count').textContent=msg;el('ref').textContent='Soll '+fmt(model(state))+' Pa'}
@@ -390,41 +412,54 @@ function luftakte(k=0){
  const frei=w*h*f/10000, normal=z-b-a, intensiv=normal-ha
  const tasks=[
  ['Luftweg im Grundbetrieb',['Bad → Flur → Wohnraum','Wohnraum → Flur → Bad und Küche','Haube → Flur → Wohnraum'],1,'Folge der Zuluft bis zu den Abluftventilen.'],
- ['Was läuft im ungünstigsten dokumentierten Betrieb?',['Nur die Haube','Haube ersetzt das Küchenventil','Beide Abluftventile und Haube auf höchster Stufe'],2,'Die Wohnraumlüftung läuft unabhängig von der Haube.'],
+ ['Was läuft im ungünstigsten dokumentierten Betrieb?',['Nur die Haube','Haube ersetzt das Küchenventil','Beide Abluftventile unverändert, zusätzlich die Haube auf Stufe III'],2,'Die Wohnraumlüftung läuft unabhängig von der Haube.'],
  ['Freier Querschnitt in cm²',null,frei,'Rechne beide Längen in cm um. Nur der freie Anteil zählt.',w/10+' × '+h/10+' × '+f+'/100 = '+frei+' cm²'],
  ['Mindestquerschnitt in cm²',null,150,'Siehe Regelkarte: eine direkte Öffnung, nur die Feuerstätte zählt.','8 kW ≤ 50 kW → 150 cm²'],
  ['Reserve (+) oder Fehlfläche (−) in cm²',null,Number((frei-150).toFixed(2)),'Istfläche minus Mindestfläche.',frei+' − 150 = '+(Number((frei-150).toFixed(2)))+' cm²'],
  ['Mechanische Bilanz ohne Haube in m³/h',null,normal,'Zuluft minus beide Abluftströme. Interne Überströmung nicht noch einmal addieren.',z+' − '+b+' − '+a+' = '+normal+' m³/h'],
- ['Mechanische Bilanz mit Haube in m³/h',null,intensiv,'Ziehe vom Grundbetrieb zusätzlich die höchste Abluftstufe ab.',normal+' − '+ha+' = '+intensiv+' m³/h'],
+ ['Mechanische Bilanz auf Stufe III in m³/h',null,intensiv,'Ziehe vom Grundbetrieb zusätzlich die höchste Abluftstufe ab.',normal+' − '+ha+' = '+intensiv+' m³/h'],
  ['Ergebnis für die einzelne Öffnung',['Mindestfläche erreicht','Mindestfläche unterschritten'],frei>=150?0:1,'Auch genau der Mindestwert erfüllt das Flächenkriterium.'],
- ['Was belegt die Bilanz?',['Der Unterdruck in Pa steht fest.','Mehr mechanische Abluft als Zuluft. Die sichere Abgasabführung bleibt offen.','Die Öffnung gleicht die Haube nachweislich aus.'],1,'Es fehlen Druckverhältnisse und tatsächliche passive Nachströmung.']]
- el('app').innerHTML=header('LF 06 / NACHWEIS 0'+(k+1))+'<h1>Lüftungskonzept prüfen</h1><p>Beim Kochen läuft die Haube, im Wohnzimmer brennt der Ofen. Was belegen die Unterlagen? Prüfe die Öffnung und stelle die mechanischen Luftströme in zwei Betriebszuständen gegenüber.</p><div class=grid><div><article><h2>01 · Haube schalten</h2><p>Vergleiche Aus und Stufe III. Welche Luftströme ändern sich?</p><div id=luftboard></div><p>Alle Werte in m³/h · Türkis: Zuluft · Hellblau: Überströmung · Orange: Abluft. Die Pfeile zeigen Wege, keine Messwerte am Gitter.</p>Überströmwege offen. Die Wohnraumlüftung läuft unabhängig von der Haube. Keine Angaben zur Sicherheitsschaltung.</article><aside><h2>02 · Bestandsaufnahme</h2>Raumluftabhängiger Kaminofen im Wohnraum, 8 kW. Eine dauerhaft offene Außenwandöffnung ohne Leitung, '+w+' × '+h+' mm. Laut Datenblatt sind '+f+' % der Fläche frei. Passive Luftströme und Druckwerte sind nicht dokumentiert.</aside><details><summary>Regelkarte · NRW</summary><p>Für die hier gewählte einzelne direkte Öffnung bei insgesamt bis 50 kW: mindestens 150 cm² lichter Querschnitt. Andere Nachweiswege bleiben möglich. Der gemeinsame Betrieb ist gesondert zu beurteilen.</p><a target="_blank" href="https://recht.nrw.de/lrgv/rechtsverordnung/01012019-feuerungsverordnung-feuvo-nrw-1/">FeuVO NRW §§ 3 und 4</a></details></div><div><aside id=luftfrage></aside><aside><h2>Dein Prüfnachweis</h2><div id=luftlog>Noch keine Einträge</div></aside></div></div>'
+ ['Was belegt die Bilanz auf Stufe III?',['Der Unterdruck in Pa steht fest.','Mehr mechanische Abluft als Zuluft. Die sichere Abgasabführung bleibt offen.','Die Öffnung gleicht die Haube nachweislich aus.'],1,'Es fehlen Druckverhältnisse und tatsächliche passive Nachströmung.']]
+ const de=x=>x.toLocaleString('de-DE')
+ const hilfe=[
+ ['Luftwege lesen','Haube aus. Wo tritt Außenluft mechanisch ein, welche Räume durchströmt sie und wo verlässt sie die Wohnung?','Zuluft = hinein · Überströmung = zwischen Räumen · Abluft = hinaus.'],
+ ['Betriebszustände vergleichen','Schalte im Plan von Aus über I und II auf III. Vergleiche Bad, Küchenventil und Haube.','Je mehr Luft bei gleicher Zuluft abgesaugt wird, desto mehr muss anderweitig nachströmen.'],
+ ['Gitterfläche berechnen',`Breite ${w} mm · Höhe ${h} mm · freier Anteil ${f} %. Rechne ohne Zwischenrundung.`,'A<sub>frei</sub> = (Breite in mm ÷ 10) × (Höhe in mm ÷ 10) × (Prozentzahl ÷ 100)<br>10 mm = 1 cm · 100 mm² = 1 cm²'],
+ ['Passenden Regelwert wählen','Ofen: 8 kW. Hier nur die Verbrennungsluftversorgung über eine direkte Öffnung prüfen, nicht den gemeinsamen Betrieb mit der Haube.','FeuVO NRW § 3 Abs. 2 · Einzelöffnung bei insgesamt höchstens 50 kW: A<sub>min</sub> = 150 cm².'],
+ ['Soll und Ist vergleichen',`Ermittelt: ${de(frei)} cm² frei. Erforderlich: 150 cm².`,'ΔA = A<sub>frei</sub> − A<sub>min</sub><br>Positiv: Reserve · null: genau erreicht · negativ: Fehlfläche.'],
+ ['Grundbetrieb',`Zuluft ${z}, Bad ${b}, Küchenventil ${a} m³/h. Die Haube ist auszuschalten.`,'Bilanz₀ = Zuluft − (Bad + Küchenventil)<br>Nur mechanische Ströme über die Wohnungsgrenze zählen. Ofen, Gitter und Raumwechsel nicht addieren.'],
+ ['Höchste Abluftstufe',`Grundbilanz: ${normal} m³/h. Lies im Plan die zusätzliche Abluft auf Stufe III ab.`,'Bilanz₃ = Bilanz₀ − Abluft Haube III<br>Ein negatives Ergebnis bedeutet mehr mechanische Abluft als Zuluft. Minuszeichen mit eingeben.'],
+ ['Flächenkriterium',`Ist: ${de(frei)} cm² · Soll: 150 cm².`,'Prüfe A<sub>frei</sub> ≥ A<sub>min</sub>. Das ist nur eine Teilprüfung.'],
+ ['Grenzen der Rechnung',`Stufe III: ${intensiv} m³/h. Angaben zu natürlicher Nachströmung und Druck fehlen.`,'m³/h beschreibt Luftmenge pro Zeit, cm² eine Fläche und Pa einen Druck. Ohne Strömungsdaten lässt sich aus der Fläche allein keine Luftmenge pro Zeit bestimmen.']]
+ el('app').innerHTML=header('LF 06 / NACHWEIS 0'+(k+1))+'<h1>Lüftungskonzept prüfen</h1><p>Beim Kochen läuft die Haube, im Wohnzimmer brennt der Ofen. Was belegen die Unterlagen? Prüfe die Öffnung und stelle die mechanischen Luftströme in zwei Betriebszuständen gegenüber.</p><div class=grid><div><article><h2>01 · Haube schalten</h2><p>Vergleiche Aus und Stufe III. Welche Luftströme ändern sich?</p><p id=luftziel></p><div id=luftboard></div><button onclick="el(\'luftfrage\').scrollIntoView({block:\'start\'})">Zur aktuellen Aufgabe ↓</button><p>Alle Werte in m³/h · Türkis: Zuluft · Hellblau: Überströmung · Orange: Abluft. Die Pfeile zeigen Wege, keine Messwerte am Gitter.</p>Überströmwege offen. Die Wohnraumlüftung läuft unabhängig von der Haube. Keine Angaben zur Sicherheitsschaltung.</article><aside><h2>02 · Bestandsaufnahme</h2>Raumluftabhängiger Kaminofen im Wohnraum, 8 kW. Eine dauerhaft offene Außenwandöffnung ohne Leitung, '+w+' × '+h+' mm. Laut Datenblatt sind '+f+' % der Fläche frei. Passive Luftströme und Druckwerte sind nicht dokumentiert.</aside><details><summary>Regelkarte · NRW</summary><p>Für die hier gewählte einzelne direkte Öffnung bei insgesamt bis 50 kW: mindestens 150 cm² lichter Querschnitt. Andere Nachweiswege bleiben möglich. Der gemeinsame Betrieb ist gesondert zu beurteilen.</p><a target="_blank" href="https://recht.nrw.de/lrgv/rechtsverordnung/01012019-feuerungsverordnung-feuvo-nrw-1/">FeuVO NRW §§ 3 und 4</a></details></div><div><aside id=luftfrage></aside><aside><h2>Dein Prüfnachweis</h2><div id=luftlog>Noch keine Einträge</div></aside></div></div>'
  el('luftboard').innerHTML=luftPlan(z,b,a,ha)
  let i=0
  function step(){
  let box=el('luftfrage')
- if(i===5||i===6){
- el('luftboard').innerHTML=luftPlan(z,b,a,ha,i===5?3:0)
- el('luftboard').scrollIntoView({block:'center'})
- }
+ const wechsel=i===5||i===6
+ el('luftziel').textContent=wechsel?'Auftrag: '+(i===5?'Haube ausschalten.':'Stufe III einschalten.'):''
+ if(i===5) el('luftboard').innerHTML=luftPlan(z,b,a,ha,3)
+ if(i) (wechsel?el('luftziel'):box).scrollIntoView({block:'start'})
  if(i===tasks.length){
  box.innerHTML='<h2>Empfehlung formulieren</h2>Begründe mit deinen Zahlen, was erfüllt ist und welche Unterlagen zur Absicherung des gemeinsamen Betriebs fehlen. Warum lässt sich aus cm² kein Volumenstrom ablesen?<textarea id=lufttext placeholder="Meine Begründung …"></textarea><p id=luftdruck style="white-space:pre-wrap;overflow-wrap:anywhere"></p><details><summary>Selbstkontrolle</summary>Flächenvergleich: '+(frei>=150?'erfüllt':'nicht erfüllt – anderen Nachweis oder Anpassung prüfen')+'. Die mechanische Abluft übersteigt die Zuluft um '+(-intensiv)+' m³/h. Ohne Druckdifferenz und Strömungseigenschaften ist der passive Zustrom unbekannt. Schutzkonzept und sicheren gemeinsamen Betrieb fachlich prüfen lassen. Keine Betriebsfreigabe.</details><button class=primary onclick="print()">Nachweis drucken / PDF</button><button class=primary onclick="spalt()">Weiter zum Fensterauftrag →</button><button onclick="luftakte('+((k+1)%3)+')">Neue Variante →</button>'
- el('lufttext').oninput=e=>el('luftdruck').textContent=e.target.value
+ el('luftdruck').className='luftAusdruck';el('luftdruck').insertAdjacentHTML('beforebegin','<style>@media screen{.luftAusdruck{display:none}}</style>');el('lufttext').oninput=e=>el('luftdruck').textContent=e.target.value
  return}
+ const [titel,daten,formel]=hilfe[i]
  let [q,options,answer,hint,calc]=tasks[i]
- box.innerHTML=((i===5||i===6)?`<button type=button onclick="el('luftboard').scrollIntoView({block:'center'})">Im Plan ${i===5?'Aus':'Stufe III'} einstellen ↑</button>`:'')+'<small>Schritt '+(i+1)+' / 9</small><h2>'+q+'</h2><form id=luftform>'+(options?options.map((x,j)=>'<button style="margin-bottom:8px" value="'+j+'">'+x+'</button>').join(''):'<input id=luftzahl aria-label="Ergebnis" required placeholder="Zahl mit Vorzeichen, falls negativ" style="width:100%;padding:12px;font:inherit"><button class=primary>Rechnung prüfen</button>')+'</form><p role=status id=luftfeedback></p><details><summary>Tipp</summary>'+hint+'</details>'
+ box.innerHTML=((i===5||i===6)?`<button type=button onclick="el('luftboard').scrollIntoView({block:'center'})">Im Plan ${i===5?'Aus':'Stufe III'} einstellen ↑</button>`:'')+'<small>Schritt '+(i+1)+' / 9</small><h2>'+q+'</h2>'+`<div class=hide style="background:#e1f3eb;border-left:4px solid #19755e;border-radius:8px;padding:12px;margin:12px 0"><b>${titel}</b><p>${daten}</p>${formel}</div>`+'<form id=luftform>'+(options?options.map((x,j)=>'<button style="margin-bottom:8px" value="'+j+'">'+x+'</button>').join(''):'<input id=luftzahl aria-label="Ergebnis" required placeholder="Zahl mit Vorzeichen, falls negativ" style="width:100%;padding:12px;font:inherit"><button class=primary>Rechnung prüfen</button>')+'</form><p role=status id=luftfeedback></p><details><summary>Tipp</summary>'+hint+'</details>'
  el('luftform').onsubmit=e=>{
  e.preventDefault()
  if((i===5||i===6)&&el('luftboard').querySelectorAll('button')[i===5?0:3].getAttribute('aria-pressed')!=='true'){el('luftfeedback').textContent='Stelle zuerst den passenden Betriebszustand am Grundriss ein.';return}
  let val=options?+e.submitter.value:el('luftzahl').value.trim().replace(',','.').replace('−','-')
- if(val===''||Number(val)!==answer){el('luftfeedback').textContent='Prüfe noch einmal: '+hint;return}
+ if((!options&&!/^[+-]?\d+(?:\.\d+)?$/.test(val))||Number(val)!==answer){el('luftfeedback').textContent='Prüfe noch einmal: '+hint;return}
  if(!i)el('luftlog').innerHTML='<b>Variante '+(k+1)+' · Haube maximal '+ha+' m³/h</b>'
- el('luftlog').insertAdjacentHTML('beforeend','<p>'+q+'<br><b>'+(calc||options[answer])+'</b></p>')
+ el('luftlog').insertAdjacentHTML('beforeend','<p>'+q+'<br><b>'+(calc?calc.replaceAll('.',','):options[answer])+'</b></p>')
  i++;step()
  }
  }
  step();scrollTo(0,0)
 }
+
 function spalt(k=0){
 const [v,b,h,c]=[[250,120,110,20],[220,80,120,25],[260,100,125,28]][k]
 const q=v/1.6,A=150+2*(q-50),F=A*1.5,s=10*F/(b+h),m=Math.ceil(s),fmt=x=>x.toLocaleString('de-DE',{maximumFractionDigits:4})
@@ -433,9 +468,9 @@ el('app').innerHTML=header('LF 06 · FENSTER '+(k+1)+'/3')+`<h1>Wie weit muss da
 <div class=grid><div><article id=fenBild><h2>Kippfenster · Seitenansicht</h2>
 <svg viewBox="0 0 320 180" aria-label="Fensterflügel unten gelagert, oben verstellbarer Spalt"><path d="M75 20V160H245" stroke="#92afbd" stroke-width="7" fill="none"/><path id=keil fill="#62e4cd55" stroke="#68e4ce" stroke-width="4"/><circle cx="75" cy="158" r="6" fill="white"/><path id=mass stroke="#ffb15e" stroke-width="3"/><text x="202" y="40" fill="#ffb15e" id=spText></text><text x="202" y="68" fill="white">Spalt oben</text><text x="202" y="128" fill="white">${h} cm hoch</text></svg>
 <label>Fenster kippen · 0–50 mm<input type=range style="width:100%;accent-color:#ffb15e" min=0 max=50 value=0 id=regler></label>
-<p id=kontakt aria-live=polite></p><small>Spalt vergrößert dargestellt. Der Kontakt meldet die Stellung, nicht den Luftstrom.</small></article>
+<div style="display:flex;gap:8px"><button id=weniger>−1 mm</button><button id=mehr>+1 mm</button></div><p id=kontakt aria-live=polite></p><small>Spalt vergrößert dargestellt. Der Kontakt meldet die Stellung, nicht den Luftstrom.</small><button onclick="el('fenAuf').scrollIntoView()">Zur Aufgabe ↓</button></article>
 <aside><h2>Anlagenakte</h2>Raumluftabhängiger Kaminofen · 8,5 kW. Verbrennungsluft laut Bestandsnachweis unabhängig vom Küchenfenster gesichert.<p>Einzige Abluftanlage: Haube mit 90 / 160 / ${v} m³/h. Alle Stufen sind bei Kontaktfreigabe wählbar.</p>Fensterbreite ${b*10} mm · Höhe ${h*10} mm. Oben ein Rechteck, seitlich zwei freie Dreiecke.</aside>
-<details><summary>Formelkarte · Unterrichtsmodell</summary><p>Nur für diese Übungsfälle: fiktive Leistung Q = V̇ / 1,6. Für Q über 50 kW: A = 150 + 2 · (Q − 50) in cm². Zuschlag am Kippfenster: Aꜰ = 1,5 · A.</p>Oben b · s, seitlich je h · s / 2. Zusammen Aꜰ = (b + h) · s. Längen in cm einsetzen. Erst am Schluss auf ganze Millimeter aufrunden.</details></div>
+<details open><summary>Formelkarte · Unterrichtsmodell</summary><p>Nur für diese Übungsfälle: fiktive Leistung Q = V̇ / 1,6. Für Q über 50 kW: A = 150 + 2 · (Q − 50) in cm². Zuschlag am Kippfenster: A<sub>F</sub> = 1,5 · A.</p>Oben b · s, seitlich je h · s / 2. Zusammen A<sub>F</sub> = (b + h) · s. Längen in cm einsetzen. Erst am Schluss auf ganze Millimeter aufrunden.</details></div>
 <div><aside id=fenAuf></aside><aside><h2>Rechennachweis · ${k+1}</h2><div id=fenLog></div><p>Vereinfachtes Buchmodell, keine Betriebsfreigabe. Für reale Anlagen gelten die konkreten Nachweise und Produktvorgaben.</p></aside></div></div>`
 let i=0,seen=false
 let steps=[
@@ -448,6 +483,7 @@ let steps=[
 ['Öffnungsfläche beim ersten Schalten (cm²)',(b+h)*c/10,'Nutze den beobachteten Schaltpunkt, nicht das berechnete Soll.',`(${b} + ${h}) · ${fmt(c/10)} = ${fmt((b+h)*c/10)} cm²`],
 ['Was zeigt der Vergleich?',Number(c>=m),'Vergleiche erste Freigabe und Mindestspalt.',`${c} mm ${c<m?'<':c===m?'=':'>'} ${m} mm · ${c<m?'Kontakt schaltet im Modell zu früh. Schaltpunkt fachlich überprüfen lassen.':'Flächenanforderung im Modell erfüllt.'}`]]
 let r=el('regler')
+for(const [id,d] of [['weniger',-1],['mehr',1]])el(id).onclick=()=>{r.value=+r.value+d;r.oninput()}
 r.oninput=()=>{
 let x=+r.value
 el('keil').setAttribute('d',`M75 23H${75+x*2.3}L75 158Z`)
@@ -457,22 +493,33 @@ el('kontakt').textContent=x<c?'Haube gesperrt':'Kontakt gibt Haube frei'
 if(x>=c)seen=true
 }
 r.oninput()
+const hilfe=[
+['Schaltpunkt sᵢₛₜ in mm ablesen','Öffne am Regler, bis die Haube freigegeben wird. Nutze ±1 mm. Beim unmittelbar kleineren Wert muss die Anzeige noch „gesperrt“ lauten.'],
+['V̇ = größte verfügbare Abluftstufe','Stufen: 90 / 160 / '+v+' m³/h. Alle sind freigegeben. Die Stufen sind Alternativen, keine Summe. Die Ofenluft ist unabhängig gesichert. Fehlt dieser Nachweis, ist der hier gewählte Rechenweg nicht belegt.'],
+['Q = V̇ ÷ 1,6','V̇ = '+v+' m³/h. Der Modellfaktor 1,6 m³/(h · kW) übersetzt einen Volumenstrom in eine rechnerische Leistung. Das ist weder Heizleistung noch Stromverbrauch der Haube.'],
+['A = 150 + 2 · (Q − 50)','Q = '+fmt(q)+' kW. Hier liegt Q über 50 kW. Zu 150 cm² kommen pro kW oberhalb von 50 weitere 2 cm² hinzu. Dies ist ein Modell für die Übung, keine allgemeine Bemessungsvorschrift für Hauben.'],
+['A<sub>F</sub> = A · 1,5','A = '+fmt(A)+' cm². Das Modell berücksichtigt den Strömungswiderstand des gekippten Fensters mit 50 % Zuschlag. Die geometrische Fläche muss also größer als A sein.'],
+['s = A<sub>F</sub> ÷ (b + h)','A<sub>F</sub> = '+fmt(F)+' cm². Breite b = '+b*10+' mm, Höhe h = '+h*10+' mm. Beide durch 10 teilen. Oben b · s, seitlich zweimal h · s ÷ 2. Zusammen (b + h) · s. Ergebnis in cm mit 10 multiplizieren, dann auf den nächsten ganzen mm aufrunden. Ganze Werte bleiben stehen.'],
+['A<sub>ist</sub> = (b + h) · sᵢₛₜ','b = '+b+' cm, h = '+h+' cm. Erste Freigabe bei '+c+' mm. Den beobachteten Spalt für die Flächenrechnung durch 10 teilen. Nicht nochmals den Zuschlag anwenden.'],
+['A<sub>ist</sub> ≥ A<sub>F</sub> ?','Vergleiche '+fmt((b+h)*c/10)+' cm² mit '+fmt(F)+' cm². Gleichwertig: Ist der Schaltpunkt ('+c+' mm) mindestens so groß wie der geforderte Spalt ('+m+' mm)? Nur dann reicht die Öffnung im Modell.']]
+const zumFenster='<button type="button" onclick="el(\'fenBild\').scrollIntoView()">Zum Fenster ↑</button>'
 function show(){
 let box=el('fenAuf')
 if(i===steps.length){
-box.innerHTML=`<h2>Gegenprobe</h2>Stelle den errechneten Mindestspalt am Fenster ein. Beobachte, ob der Kontakt dort schon freigibt.<button class=primary id=probe>Stellung prüfen</button><p id=ausgabe role=status></p>`
+box.innerHTML=`<h2>Gegenprobe</h2>Stelle den errechneten Mindestspalt (${m} mm) am Fenster ein. ${zumFenster} Beobachte, ob der Kontakt dort schon freigibt.<button class=primary id=probe>Stellung prüfen</button><p id=ausgabe role=status></p>`
 el('probe').onclick=()=>{el('ausgabe').innerHTML=+r.value!==m?'Stelle den Regler auf das berechnete Mindestmaß.':`Mindestmaß erreicht. ${m<c?'Die Haube bleibt bis '+c+' mm gesperrt.':'Die Haube ist bereits freigegeben.'}<button onclick="print()">Nachweis drucken</button><button class=primary onclick="spalt(${(k+1)%3})">Nächster Fall →</button>`}
 return}
 let [title,val,hint,result]=steps[i]
-box.innerHTML=`Schritt ${i+1} / 8<h2>${title}</h2><form id=fenForm>${i===7?'<button value="0">Kontakt schaltet zu früh</button><button value="1">Spalt reicht rechnerisch aus</button>':'<input required inputmode="decimal" aria-label="Ergebnis" id=fenN style="font:inherit;width:100%;padding:12px"><button class=primary>Ergebnis prüfen</button>'}</form><p id=fenMsg role=status></p><details><summary>Tipp</summary>${hint}</details>`
+box.innerHTML=`Schritt ${i+1} / 8<h2>${title}</h2><div style="background:#e2f2eb;padding:12px;border-radius:10px;margin-bottom:10px"><b>${hilfe[i][0]}</b><p>${hilfe[i][1]}</p>${i===0?zumFenster:i<7?"Nur die Zahl eingeben, Komma oder Punkt. Keine Zwischenwerte runden.":""}</div><form id=fenForm>${i===7?'<button value="0">Kontakt schaltet zu früh</button><button value="1">Spalt reicht rechnerisch aus</button>':'<input required inputmode="decimal" aria-label="Ergebnis" id=fenN style="font:inherit;width:100%;padding:12px"><button class=primary>Ergebnis prüfen</button>'}</form><p id=fenMsg role=status></p><details><summary>Tipp</summary>${hint}</details>`
 el('fenForm').onsubmit=e=>{
 e.preventDefault()
 let x=i===7?e.submitter.value:el('fenN').value.trim().replace(',','.')
-if(!seen||!x||Number(x)!==val){el('fenMsg').textContent=!seen?'Öffne zuerst das Fenster bis zur Freigabe.':hint;return}
+if(!seen||!/^\d+(?:\.\d+)?$/.test(x)||Number(x)!==val){el('fenMsg').textContent=!seen?'Öffne zuerst das Fenster bis zur Freigabe.':hint;return}
 el('fenLog').insertAdjacentHTML('beforeend',`<p>${title}<br><b>${result}</b></p>`)
-i++;show()
+i++;show();box.scrollIntoView({block:"start"})
 }
 }
 show();scrollTo(0,0)
 }
+
 home()</script></html>
