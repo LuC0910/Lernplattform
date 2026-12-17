@@ -1,97 +1,314 @@
 <!doctype html><html lang="de"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Gegenzug • Spurensuche im Revier</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eeeae0;color:#172e37;font:16px/1.45 system-ui}main{max-width:1060px;margin:auto;padding:20px}header,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font:bold 13px monospace;letter-spacing:1px;border-bottom:2px solid;padding-bottom:12px}h1{font-size:clamp(34px,6vw,64px);letter-spacing:-.06em;line-height:1;margin:24px 0 10px}h2{font-size:20px;margin:0 0 10px}p{margin:8px 0 16px}article,aside,details{padding:18px;border-radius:16px;background:#fffdf6;margin-bottom:14px}article{background:#153340;color:white}svg{display:block;width:100%;margin:auto}button,select{cursor:pointer;font:inherit;font-weight:650;border:1px solid #87999a;border-radius:10px;background:transparent;color:inherit;padding:11px;width:100%}button:hover,button:focus-visible{outline:2px solid #e57942}button.on,.primary{background:#ffb15e;color:#132c36;border-color:#ffb15e}.primary{margin-top:12px}button:disabled{opacity:.45;cursor:default}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}small{display:block;font-size:13px}article small{color:#c6dcdc}output{color:#8bf0d5;font:bold 24px monospace}.meter{margin:12px 0}summary{cursor:pointer;font-weight:bold}table{width:100%;border-collapse:collapse;font:14px monospace;text-align:center}td,th{padding:7px 3px;border-bottom:1px solid #d5dad5}td:first-child,th:first-child{text-align:left}.note{border-left:4px solid #ea8536;padding-left:12px}a{color:inherit}select{max-width:100%;font-size:15px}textarea{width:100%;font:inherit;padding:8px}#report{white-space:pre-wrap} .air{stroke-dasharray:8 12;animation:wind 1.4s linear infinite}@keyframes wind{to{stroke-dashoffset:-40}}@media(prefers-reduced-motion:reduce){.air{animation:none}}@media(min-width:800px){.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}}@media(max-width:500px){main{padding:12px}article,aside{padding:13px}button{font-size:14px}}@media print{article,button,details,select,textarea,.hide{display:none}body{background:white}aside{break-inside:avoid}.grid{display:block}}
-</style>
-<main><header>◈ GEGENZUG <span id=rank></span></header>
-<h1 id=title></h1><p id=story></p>
-<div class=grid><div><article>
-<div class=line><small>SIMULATOR / OFEN IN BETRIEB</small><span id=count></span></div>
-<svg viewBox="0 0 520 300" role=img aria-label="Wohnung im Schnitt mit Ofen, Fenster, Dunstabzugshaube und Badlüfter">
-<defs><linearGradient id=sky x2="0" y2="1"><stop stop-color="#387685"/><stop offset="1" stop-color="#f9be81"/></linearGradient></defs>
-<rect y="12" width="520" height="270" rx="14" fill="url(#sky)"/>
-<circle cx="412" cy="68" r="31" fill="#ffe5ab"/>
-<path fill="#28505b" d="M0 178L60 128 160 185 260 140 370 176 465 130 520 160V282H0"/>
-<path fill="#1c3946" stroke="#102933" stroke-width="9" d="M37 265V114L260 30 483 114V265Z"/>
-<path stroke="#b48b69" stroke-width="8" d="M24 115L260 25 496 115M25 268H495"/>
-<path stroke="#839697" stroke-width="6" d="M40 118H480M376 118V180"/>
-<path stroke="#0d212d" stroke-width="23" fill="none" d="M125 212V36M270 160V97H490M430 161H500"/>
-<path stroke="#cfddcd" stroke-width="6" d="M106 36h38"/>
-<rect x="94" y="188" width="62" height="72" rx="7" fill="#10222a"/><rect x="103" y="198" width="44" height="43" rx="3" fill="#8d4227"/>
-<path fill="#ffb452" d="M111 235Q101 217 121 213L121 203Q145 222 137 235Z"/>
-<path fill="#769292" d="M223 169L251 144H290L318 169Z M213 225H328V264H213Z"/>
-<path stroke="#192e36" stroke-width="4" d="M268 227v38M207 225H335"/>
-<rect x="245" y="203" width="52" height="20" rx="6" fill="#e1d7b9"/>
-<circle cx="430" cy="161" r="24" fill="#829ba1"/><path stroke="#142d39" stroke-width="8" d="M414 161H446M430 145V177"/>
-<path stroke="#abe7dc" stroke-width="9" d="M37 150V219"/>
-<path id=pane stroke="white" stroke-width="4"/>
-<g id=flows fill="none" stroke-width="5" stroke-linecap="round"></g>
-<g fill="white" font-size="15" font-weight="bold" text-anchor="middle"><text x="125" y="291">Ofen</text><text x="270" y="291">Küche</text><text x="430" y="291">Bad</text></g></svg>
-<small>Türkis: angeforderte Luftwege. Orange: Abluft. Die Animation zeigt Schaltbefehle, keine Messwerte.</small>
-<div class="line meter"><div><small>Raumdruck minus Außendruck</small><output id=reading>— Pa</output></div><small id=ref></small></div>
-<div class=buttons id=controls></div><button class=primary onclick="measure()">Messung protokollieren</button>
-</article>
-<details><summary>Werkzeugkoffer · So liest du die Spuren</summary><p>Je negativer die Druckdifferenz, desto stärker der Unterdruck. Vergleiche mit dem Sollwert derselben Schalterstellung. Ändere zuerst nur einen Schalter. Wiederhole den Versuch mit einer anderen Kombination.</p>
-<p>Im Spiel ist genau eine Störung eingebaut. Die fiktive Anlage reagiert in festen Schritten, damit du Ursachen isolieren kannst. Keine realen Kennlinien, keine Bewertung nach einem Pa-Grenzwert.</p><div id=guide></div></details></div>
-<div><aside><h2>Messjournal</h2><small>H = Haubenstufe · B = Badlüfter · F = Fenster · Z = Zuluftklappe. 1 bedeutet an bzw. offen.</small><div id=journal></div><p id=hint class=note aria-live=polite></p><button class=hide onclick="help()">Spur anzeigen</button></aside>
-<aside id=decision></aside></div></div>
-<details><summary>Warum ist das wichtig?</summary><p>Eine absaugende Anlage darf den sicheren Betrieb einer raumluftabhängigen Feuerstätte nicht beeinträchtigen. Die Messwerte hier sind erfunden. Sie belegen weder eine sichere Abgasabführung noch einen Abgasaustritt. Keine Versuche an echten Anlagen nachspielen.</p><a href="https://recht.nrw.de/lrgv/rechtsverordnung/01012019-feuerungsverordnung-feuvo-nrw-1/">FeuVO NRW § 4 Abs. 2</a></details></main>
-<script>
+
+body{background:#eeeae0 radial-gradient(#dfdbd1 1px,transparent 1px);background-size:16px 16px}
+h1{font-size:clamp(34px,5vw,54px)}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;margin:12px 0}
+.tiles button{background:#fffdf6;text-align:left;border:none;padding:20px;box-shadow:0 3px 0 #152e3715}
+.tiles b{display:block;font-size:21px;margin:7px 0}.tiles small{font-weight:400}.tiles em,.tag{font: bold 13px monospace;letter-spacing:1px;color:#986026}
+header button,.line button{width:auto}label.pick{display:flex;align-items:center;gap:8px;cursor:pointer;background:#eeeae0;border-radius:8px;padding:10px;margin:5px 0}label.pick:has(:checked){background:#b4edda}input[type=checkbox]{width:19px;height:19px;accent-color:#175c53}
+#scene svg{max-height:380px}#hint{min-height:44px}article button{font-size:15px}.hero{background:#153340;color:white;border-radius:20px;padding:22px;margin-top:16px}.hero h1{margin-top:0}.hero .primary{max-width:320px}.hero small{color:#bcddd8}summary{padding:4px}progress{width:100%;accent-color:#238879}button:active{transform:translateY(2px)}.log{background:#e2f2eb;padding:10px;border-radius:10px} 
+</style><main><div id=app></div></main><script>
+
 const el=id=>document.getElementById(id)
 const faults=[
 ['Badlüfter läuft nach','B aus wirkt wie B an.','Nachlaufsteuerung prüfen lassen'],
 ['Fensterweg blockiert','F offen wirkt wie F zu.','Freien Nachströmweg am Fenster kontrollieren lassen'],
 ['Haube schaltet nicht hoch','H 2 wirkt wie H 1.','Stufenschaltung der Haube prüfen lassen'],
 ['Zuluftklappe klemmt','Z offen wirkt wie Z zu.','Klappenantrieb prüfen lassen'],
-['Sensor verschoben','Jeder Messwert liegt 1 Pa unter Soll.','Messgerät vor erneuter Messung auf Nullpunkt prüfen'],
+['Sensor verschoben','Anzeige um 1 Pa gegenüber dem tatsächlichen Modellwert nach unten verschoben.','Messgerät vor erneuter Messung auf Nullpunkt prüfen'],
 ['Badlüfter ohne Funktion','B an wirkt wie B aus.','Antrieb des Badlüfters prüfen lassen']]
-const stories=[['Spätschicht','Am Kanal 8. Nach dem Umbau stimmen die Messwerte nicht mehr. Die Werkstatt hat drei mögliche Ursachen eingegrenzt.'],['Die zweite Spur','Zechenstraße 12. Zwei Handwerker vermuten unterschiedliche Defekte. Prüfe, welche Spur den Vergleich mit der Referenz übersteht.'],['Blindflug','Am Förderturm 3. Keine Vorprüfung verfügbar. Auch das Messgerät selbst könnte dich täuschen.']]
-let stage=0,deck,target,state,rows,tips,score=0,done=false,miss
-const shuffle=a=>a.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])
-function model([h,b,f,z],k=-1){
- if(k===0)b=1;if(k===1)f=0;if(k===2)h=Math.min(1,h);if(k===3)z=0;if(k===5)b=0
- return Math.round(-10*(1+2*h+b)/(1+f+z*.5))/10-(k===4?1:0)}
-function begin(){
- deck=shuffle([[0,1,2],[1,2,3,5],[0,1,2,3,4,5]][stage]);target=shuffle(deck)[0]
- state=[0,0,0,0];rows=[];tips=miss=0;done=false
- el('title').textContent=stories[stage][0];el('story').textContent=stories[stage][1]+' Isoliere den Fehler mit mindestens zwei verschiedenen Messungen und plane die Nachprüfung.'
- el('rank').textContent='AKTE 0'+(stage+1)+' / 03 · '+score+' P'
- el('guide').innerHTML=deck.map(k=>'<p><b>'+faults[k][0]+'</b><br>'+faults[k][1]+'</p>').join('')
- el('hint').textContent='Starte mit einer Vergleichsmessung.'
- el('decision').innerHTML='<h2>Werkstattauftrag</h2>'+[0,2].map((n,j)=>'<p><select aria-label="'+(j?'Maßnahme':'Ursache')+'" id="sel'+j+'"><option value="">'+(j?'Maßnahme planen':'Ursache bestimmen')+'</option>'+shuffle(deck).map(k=>'<option value="'+k+'">'+faults[k][n]+'</option>').join('')+'</select></p>').join('')+'<button class=primary onclick="solve()">Diagnose abgeben</button><p id=reply role=status></p>'
- paint();scrollTo(0,0)}
-function possible(){return deck.filter(k=>rows.every(r=>model(r,k)===model(r,target)))}
+
+let stats={}
+try{stats=JSON.parse(localStorage.gegen2||'{}')||{}}catch{}
+function bonus(k,v=100){stats[k]=Math.max(stats[k]||0,v);try{localStorage.gegen2=JSON.stringify(stats)}catch{}}
+let state,stage,deck,target,rows,tips,miss,repair,verified,code,done
 const fmt=n=>n.toFixed(1).replace('.',',')
+function model([h,b,f,z],k=[]){
+ if(k.includes(0))b=1
+ if(k.includes(1))f=0
+ if(k.includes(2))h=Math.min(1,h)
+ if(k.includes(3))z=0
+ if(k.includes(5))b=0
+ return (Math.round(-10*(1+2*h+b)/(1+f+z*.5))-(k.includes(4)?10:0))/10
+}
+const cases=[
+['Nachtschicht','Am Kanal 8','Die Bewohner hören nachts einen Lüfter, obwohl alle Schalter aus sind. Prüfe, ob das Geräusch mit dem Fehler zusammenhängt.',[0,1,2],1],
+['Hinter der Fassade','Zechenstraße 12','Nach dem Fenstertausch weicht die Messreihe vom alten Protokoll ab. Vergleiche beide Nachströmwege und die Abluft.',[1,2,3,5],1],
+['Blindflug','Am Förderturm 3','Der Messkoffer ist gerade aus der Werkstatt zurück. Unterscheide einen Anzeigefehler von einem Anlagenfehler.',[0,1,2,3,4,5],1],
+['Falscher Alarm?','Schachtweg 6','Die Verwaltung meldet eine Störung. Vielleicht ist die Anlage aber unverändert. Belege auch einen unauffälligen Befund.',[0,1,2,3,4,5],0],
+['Doppelspiel','Hafenbogen 17','Zwei Komponenten reagieren anders als vorgesehen. Manche Effekte können sich gegenseitig verdecken.',[0,1,2,3,5],2],
+['Die letzte Schicht','Kokereiring 24','Zwischen null und zwei Fehlern ist alles möglich. Prüfe auch das Gerät. Liefere einen nachvollziehbaren Abschlussbericht.',[0,1,2,3,4,5],3]]
+const configs=Array.from({length:24},(_,i)=>[i%3,Math.floor(i/3)%2,Math.floor(i/6)%2,Math.floor(i/12)])
+const notes=`<details><summary>Modellgrenzen und Sicherheit</summary><p>Reines Logikspiel. Alle Druckwerte sind erfunden. Der Modellwert beträgt −(1 + 2H + B) / (1 + F + 0,5Z) Pa, auf Zehntel gerundet. Fehler ändern im Modell Schaltzustände oder die Anzeige. Negative Werte bedeuten geringeren Druck innen, nicht automatisch Abgasaustritt.</p>Keine reale Messanleitung oder Freigabe. Nicht an einer laufenden Feuerstätte nachstellen. <a href="https://recht.nrw.de/lrgv/rechtsverordnung/01012019-feuerungsverordnung-feuvo-nrw-1/">FeuVO NRW § 4 Abs. 2</a></details>`
+function header(t){return '<header><button onclick="home()">◈ GEGENZUG</button><span>'+t+'</span></header>'}
+function home(){
+ stage=-1;state=[1,0,1,0]
+ let n=cases.filter((c,i)=>stats[i]).length
+ el('app').innerHTML=header('LF 06 / REVIER WEST')+`<div class="grid hero"><div><h1>Auf Spurensuche.</h1><p>Vier Schalter, ein Messgerät. Finde heraus, was in der Wohnung nicht stimmt.</p><small>${n} von 6 Akten gelöst · ${Object.values(stats).reduce((a,b)=>a+b,0)} / 700 Bestpunkte</small><button class=primary onclick="messlabor()">${stats.labor?'✓ ':''}Messlabor starten →</button></div><div id=scene>${wohnung(state)}</div></div>
+<h2 style="margin-top:24px">Einsatz wählen</h2><div class=tiles>${cases.map(([t,l,desc,a,d],j)=>'<button onclick="begin('+j+')"><em>0'+(j+1)+' / '+['0–1 Fehler','1 Fehler','2 Fehler','0–2 Fehler'][d]+'</em><b>'+t+'</b><small>'+l+' · '+(stats[j]?stats[j]+' / 100 P':'Offen')+'</small></button>').join('')}</div>
+<aside><h2>Klassenmodus</h2>Eine Person startet einen Einsatz und nennt den Code. Mit demselben Code untersucht jede Gruppe die gleiche Störung auf ihrem Gerät.<form onsubmit="join();return false"><input id=key style="padding:12px;width:100%;margin-top:10px" required aria-label="Fallcode" placeholder="z. B. 6-3141" pattern="[1-6]-[0-9]{4}"><button class=primary>Code spielen</button></form></aside><small>Bestwerte bleiben in diesem Browser. Keine Konten oder gemeinsame Rangliste.</small>${notes}`
+ scrollTo(0,0)}
+function join(){let [j,r]=el('key').value.split('-');begin(+j-1,+r)}
+function begin(j,r=Math.floor(Math.random()*10000)){
+ stage=j;code=(j+1)+'-'+String(r).padStart(4,'0')
+ let [t,l,desc,a,d]=cases[j],single=a.map(k=>[k]),pairs=a.flatMap(k=>a.filter(m=>m>k&&!(k===0&&m===5)).map(m=>[k,m]))
+ deck=[ [[],...single],single,pairs,[[],...single,...pairs] ][d]
+ target=deck[(r*137+31)%deck.length];state=[0,0,0,0];rows=[];tips=miss=0;repair=done=false;verified=[]
+ el('app').innerHTML=header('CODE '+code)+'<h1>'+t+'</h1><p><b>'+l+'</b> · '+desc+'</p>'+ `<div class=grid><div><article>
+<div class=line><small>SIMULATOR / OFEN IN BETRIEB</small><span id=count></span></div>
+<div id=scene></div>${''}
+<small>Tippe auf die Anlage oder nutze die Schalter. Die Animation zeigt Schaltbefehle, keine Messwerte.</small>
+<div class="line meter"><div><small>Raumdruck minus Außendruck</small><output id=reading>— Pa</output></div><small id=ref></small></div>
+<div class=buttons id=controls></div><button class=primary onclick="measure()">Messung protokollieren</button>
+</article>
+
+<details open><summary>Ermittlungsakte · ${deck.length} mögliche Befunde</summary><p><small>100 Punkte je Fall. Ab der vierten Messung −5, je Fehldiagnose −10, Strategiehilfe einmalig −10. Mindestens 25 Punkte bei Abschluss.</small>Protokolliere mindestens zwei Zustände. Ändere jeweils einen Schalter. Vergleiche Ist und Soll und grenze die Ursache ein.</p>${a.map(k=>'<p><b>'+faults[k][0]+'</b><br>'+faults[k][1]+'</p>').join('')}</details></div>
+<div><aside><h2>Messjournal</h2><small>H Haube · B Bad · F Fenster · Z Klappe<br>0 aus/zu · 1 an/offen · 2 starke Stufe</small><div id=journal></div><p id=hint class=note role=status>Starte mit einer Vergleichsmessung.</p><button id=tip onclick="help()">Messstrategie anzeigen (−10 P)</button></aside>
+<aside id=decision><h2>Deine Diagnose</h2>Markiere alle nachgewiesenen Fehler. ${d===0||d===3?'Bei unauffälligem Befund nichts markieren.':''}
+${a.map(k=>'<label class=pick><input type=checkbox value="'+k+'">'+faults[k][0]+'</label>').join('')}
+<button class=primary onclick="solve()">Befund prüfen</button><p id=reply role=status></p></aside></div></div>${notes}`
+ paint();el("journal").innerHTML=kurve(rows,target);scrollTo(0,0)}
+function wohnung([h,b,f,z]){
+  const warm='#ffad55', mint='#68f3de'
+  const pin=(j,x,y,txt,desc,on,color)=>`<g transform="translate(${x} ${y})" class="gz-switch" role="button" aria-label="${desc} ändern, aktuell ${txt}" tabindex="0" onclick="change(${j})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();if(!event.repeat){change(${j});document.getElementById('gz-pin-${j}')?.focus()}}" id="gz-pin-${j}">
+    <rect x="-47" y="-34" width="94" height="68" rx="14" fill="transparent"/>
+    <rect class="gz-pill" x="-41" y="-19" width="82" height="38" rx="19" fill="${on?color:'#142b37'}" stroke="${on?'#fff':color}" stroke-width="2"/>
+    <text pointer-events="none" text-anchor="middle" y="7" font-size="21" font-family="system-ui,sans-serif" font-weight="800" fill="${on?'#122934':'#fff'}">${txt}</text></g>`
+  const flow=(d,c,s=1)=>`<path d="${d}" class="gz-trace" style="animation-duration:${1.4/s}s" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`
+  return `<svg viewBox="0 0 640 390" role="group" aria-label="Wohnung im Schnitt. H: Haube, B: Badlüfter, F: Fenster, Z: Zuluftklappe. Bediene die vier Schalter." xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .gz-switch{cursor:pointer;outline:none}.gz-switch:focus-visible .gz-pill,.gz-switch:hover .gz-pill{stroke:#fff;stroke-width:5}
+    .gz-trace{stroke-dasharray:10 16;animation:gz-flow linear infinite}
+    .gz-spin{transform-origin:0 0;animation:gz-turn .9s linear infinite}
+    .gz-fire{transform-origin:171px 306px;animation:gz-flicker 1.15s ease-in-out alternate infinite}
+    @keyframes gz-turn{to{transform:rotate(360deg)}}@keyframes gz-flow{to{stroke-dashoffset:-52}}@keyframes gz-flicker{to{transform:scale(.94,.8)}}
+    @media(prefers-reduced-motion:reduce){.gz-spin,.gz-trace,.gz-fire{animation:none}}
+  </style>
+  <defs>
+    <linearGradient id="gz-sky" x2="0" y2="1"><stop stop-color="#23465e"/><stop offset=".35" stop-color="#c78083"/><stop offset=".62" stop-color="#ffd48d"/></linearGradient>
+    <radialGradient id="gz-glow"><stop stop-color="#ffa54e" stop-opacity=".64"/><stop offset="1" stop-color="#ffa54e" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gz-light" x2="0" y2="1"><stop stop-color="#ffdc95" stop-opacity=".45"/><stop offset="1" stop-color="#ffdc95" stop-opacity="0"/></linearGradient>
+    <pattern id="gz-tile" width="23" height="16" patternUnits="userSpaceOnUse"><rect width="22" height="15" fill="#36525b"/></pattern>
+    <clipPath id="gz-cut"><rect y="12" width="640" height="367" rx="18"/></clipPath>
+  </defs>
+  <g clip-path="url(#gz-cut)">
+    <path fill="url(#gz-sky)" d="M0 0H640V390H0Z"/>
+    <circle cx="520" cy="85" r="44" fill="#ffe2a3"/>
+    <path d="M426 59q10-4 17 4q6-10 15-8M459 40q7-2 12 4q4-8 12-6" fill="none" stroke="#283c50" stroke-width="3"/>
+    <path fill="#665570" d="M0 174h16v-31h24v13h19v-34h32v82h449v-77h25v28h24v-52h9v52h9v-42h8v48h25v180H0Z"/>
+    <g stroke="#313d54" stroke-width="5" fill="none"><circle cx="64" cy="96" r="15"/><path d="M17 183L53 110H80L99 183M31 156L84 128H42L90 158M34 110H91M64 82v28M50 96h30"/></g>
+    <path fill="#264051" d="M0 214L53 176L104 214H531L592 169L640 206V392H0Z"/>
+    ${[8,30,593,615].map(x=>[227,259,291].map(y=>`<rect x="${x}" y="${y}" width="12" height="17" fill="${(x+y)%3?'#496071':'#ebb875'}"/>`).join('')).join('')}
+    <path d="M62 348V144L319 43L578 144V348Z" fill="#1e3b46" stroke="#0f2432" stroke-width="13"/>
+    <path d="M63 139L319 44L577 139Z" fill="#17303d"/>
+    <path d="M39 150L319 39L601 150" fill="none" stroke="#0f2534" stroke-width="19"/><path d="M34 144L319 33L606 144" fill="none" stroke="#d48554" stroke-width="6"/>
+    <path d="M70 154H570M451 154V245" stroke="#829299" stroke-width="8"/>
+    <rect x="456" y="158" width="115" height="184" fill="url(#gz-tile)"/>
+    <path d="M52 346H590" stroke="#cc966b" stroke-width="10"/>
+    <path d="M0 354H640V390H0" fill="#102736"/>
+    <g fill="#c6dcdc" font-family="system-ui" font-size="17" text-anchor="middle"><text x="169" y="374">Wohnraum</text><text x="353" y="374">Küche</text><text x="514" y="374">Bad</text></g>
+    <path d="M171 249V49M353 187V128H613M515 198H617" stroke="#0b202e" stroke-width="23" fill="none"/>
+    <path d="M171 249V49M353 187V128H613M515 198H617" stroke="#526778" stroke-width="11" fill="none"/>
+    <path d="M149 49H193M613 111V145M617 181V215" stroke="#162b39" stroke-width="8"/>
+    <rect x="55" y="183" width="16" height="84" fill="#74a2b3"/>
+    <path d="M63 266L${f?96:63} 184" stroke="#cff8f9" stroke-width="8"/>
+    <rect x="49" y="299" width="28" height="28" fill="#102736"/>
+    <path d="M51 313H75" stroke="#9fc6c9" stroke-width="5" transform="rotate(${z?0:90} 63 313)"/>
+    <circle cx="171" cy="291" r="91" fill="url(#gz-glow)"/>
+    <rect x="132" y="241" width="78" height="99" rx="8" fill="#0b202c"/><rect x="141" y="254" width="56" height="56" rx="4" fill="#994329"/>
+    <g class="gz-fire"><path fill="#fc902f" d="M151 305Q140 287 159 275L161 289Q175 281 171 260Q200 288 188 305Z"/><path fill="#ffe598" d="M159 305Q159 297 178 280L183 305Z"/></g>
+    <path d="M144 319H195M144 326H195" stroke="#435962" stroke-width="3"/>
+    <path d="M236 154V195" stroke="#111e29" stroke-width="4"/><path d="M214 204Q236 165 258 204Z" fill="#d08e4c"/><path fill="url(#gz-light)" d="M216 204H256L307 337H168Z"/>
+    <path fill="#708e91" d="M284 278H430V340H284Z"/><path d="M280 279H435M353 281V340M302 297H335M370 297H410" stroke="#152d37" stroke-width="5"/>
+    <path fill="#d0d5c6" d="M325 257H383V275H325Z"/><path stroke="#b5c3b9" stroke-width="5" d="M313 259H396M322 251H386M346 246H360"/>
+    <path fill="#91afb0" d="M298 214L337 187V168H369V187L407 214Z"/><path stroke="#e1dec8" stroke-width="5" d="M298 214H408"/>
+    <path fill="#abc7c7" d="M474 290H557Q557 306 524 309V340H504V309Q474 307 474 290Z"/><path stroke="#c6e2dd" stroke-width="5" fill="none" d="M538 289V270H522V279"/>
+    <circle cx="515" cy="198" r="30" fill="#162e39" stroke="#99adad" stroke-width="5"/>
+    <g transform="translate(515 198)"><g class="${b?'gz-spin':''}">${[0,90,180,270].map(a=>`<path transform="rotate(${a})" d="M0 0Q-16 -23 2 -23Q11 -23 0 0Z" fill="#9bb7bd"/>`).join('')}</g></g>
+    ${h?flow('M354 245V128H635',warm,h):''}
+    ${b?flow('M541 198H636',warm):''}
+    ${f?flow('M3 190H73Q109 190 139 215',mint):''}
+    ${z?flow('M3 313H129',mint):''}
+    ${pin(0,407,171,'H '+h,'Haube',h,warm)}
+    ${pin(1,515,251,'B '+b,'Badlüfter',b,warm)}
+    ${pin(2,62,233,'F '+f,'Fenster',f,mint)}
+    ${pin(3,72,283,'Z '+z,'Klappe',z,mint)}
+  </g></svg>`
+}
+
+// SVG based entirely on recorded samples; controls only compare existing entries.
+function kurve(rows,target){
+  const N=rows.length
+  if(!N){kurve.pair=null;return '<p>Keine Messwerte. Protokolliere zuerst eine Schalterstellung.</p>'}
+  const id=JSON.stringify([rows,target])
+  if(kurve.key!==id || !kurve.pair)kurve.pair=[Math.max(0,N-2),N-1]
+  kurve.key=id
+  const [a,b]=kurve.pair
+  const values=rows.map(r=>[model(r),model(r,target)])
+  const signed=n=>Math.round(n*10)===0?'0,0':(n>0?'+':'')+fmt(n)
+  const min=Math.min(-2,2*Math.floor(Math.min(...values.flat())/2))
+  const max=Math.max(0,2*Math.ceil(Math.max(...values.flat())/2))
+  const X=j=>N===1?184:37+(289*j)/(N-1)
+  const Y=p=>17+95*(max-p)/(max-min)
+  const grid=Array.from({length:5},(_,i)=>max+(min-max)*i/4).map(n=>
+    `<path d="M31 ${Y(n)}H333" stroke="#42616a"/><text x="27" text-anchor="end" y="${Y(n)+4}">${fmt(n)}</text>`).join('')
+  const curves=['#82ebd6','#ffb56d'].map((stroke,k)=>{
+    const points=values.map((r,j)=>X(j)+','+Y(r[k])).join(' ')
+    return `<g stroke="${stroke}"><polyline points="${points}" fill="none" stroke-width="2" ${k?'':'stroke-dasharray="4 3"'}/>${values.map((r,j)=>
+      `<circle cx="${X(j)}" cy="${Y(r[k])}" r="${k?2.3:4.2}" fill="${k?stroke:'#153340'}" stroke-width="1.6"/>`).join('')}</g>`
+  }).join('')
+  const marks=values.map((v,j)=>j===a||j===b?
+    `<rect x="${X(j)-5}" y="10" width="10" height="111" fill="#ffffff20"/><text y="135" x="${X(j)}" text-anchor="middle">${j===a?'A':'B'}</text>`: '').join('')
+  const changed=['Haube','Badlüfter','Fenster','Zuluftklappe'].map((name,k)=>rows[a][k]===rows[b][k]?null:name+' '+rows[a][k]+' → '+rows[b][k])
+  const comparison=N<2?'<small>Ab der zweiten Messung kannst du zwei Zeilen vergleichen.</small>':
+    `<div class="kjPick">${[a,b].map((pick,i)=>`<select aria-label="Messung ${i?'B':'A'}" onchange="kurveWahl(this,${i})">${rows.map((r,k)=>`<option value="${k}" ${k===pick?'selected':''}>${i?'B':'A'} · Nr. ${k+1}</option>`).join('')}</select>`).join('')}</div>
+    <div class="kjCompare" aria-live="polite"><b>Nr. ${a+1} → Nr. ${b+1}</b> · ${changed.filter(Boolean).join(', ')}<br>
+    Änderung Soll: ${signed(values[b][0]-values[a][0])} Pa<br>Änderung Ist: ${signed(values[b][1]-values[a][1])} Pa
+    ${changed.filter(Boolean).length>1?'<small>Mehrere Schalter verändert. Welcher Effekt zu welchem Schalter gehört, bleibt offen.</small>':''}</div>`
+  return `<style>
+    #journal .kjPlot{background:#153340;color:#fff;padding:7px;border-radius:12px;margin:12px 0}
+    #journal .kjPlot svg{border-radius:0;max-width:460px}
+    #journal .kjPlot small{display:flex;justify-content:space-between;gap:4px;padding:0 6px}
+    #journal .kjPick{display:flex;gap:8px;margin:10px 0}
+    #journal .kjPick select{width:50%;min-width:0;padding:10px 6px}
+    #journal .kjCompare{font-size:14px;border-left:3px solid #228778;padding-left:9px;margin:10px 0}
+    #journal .kjTable{max-height:225px;overflow:auto}
+    #journal .kjTable table{font:13px/1.35 monospace;width:100%;text-align:center}
+    #journal .kjTable th,#journal .kjTable td{padding:7px 2px;white-space:nowrap}
+    #journal .kjTable thead{position:sticky;top:0;background:#16333f;color:#fff}
+    #journal .kjSel{background:#daeee8;color:#153340}
+    #journal .kjTable strong{background:#ffd092;color:#102634}
+    @media print{#journal .kjTable{max-height:none;overflow:visible}#journal .kjPlot{display:none}#journal .kjTable thead{position:static;color:black}#journal tr{break-inside:avoid}}
+  </style>
+  <div class="kjPlot"><small><span>Druck / Pa</span><span style="color:#82ebd6">○ Soll</span><span style="color:#ffb56d">● Ist</span></small>
+  <svg viewBox="0 0 340 142" role="img" aria-label="Soll und Ist nach Messreihenfolge, Werte in der Tabelle" font-size="10" font-family="monospace" fill="#fff">${grid}${marks}${curves}</svg>
+  <small><span>Messung 1</span>${N>1?'<span>Messung '+N+'</span>':''}</small></div>
+  ${comparison}<small>Werte in Pa · Δ = Ist − Soll</small>
+  <div class="kjTable" tabindex="0" role="region" aria-label="Messwerte"><table><thead><tr><th>Nr.</th><th>H B F Z</th><th>Soll</th><th>Ist</th><th>Δ</th></tr></thead><tbody>${rows.map((r,j)=>{
+    const sel=j===a||j===b
+    return `<tr class="${sel?'kjSel':''}"><td>${j+1}${sel?(j===a?'A':'B'):''}</td><td>${r.map((v,k)=>sel&&changed[k]?'<strong>'+v+'</strong>':v).join(' ')}</td><td>${fmt(values[j][0])}</td><td>${fmt(values[j][1])}</td><td>${signed(values[j][1]-values[j][0])}</td></tr>`
+  }).reverse().join('')}</tbody></table></div>`
+}
+function kurveWahl(input,i){
+  const prev=kurve.pair[i], n=Number(input.value)
+  if(kurve.pair[1-i]===n)kurve.pair[1-i]=prev
+  kurve.pair[i]=n
+  const journal=document.getElementById('journal')
+  journal.innerHTML=kurve(rows,target)
+  journal.querySelectorAll('.kjPick select')[i].focus({preventScroll:true})
+}
+
+function messlabor(){scrollTo(0,0);
+  const root=el('app'),get=id=>el('ml'+id)
+  const rand=n=>Math.floor(Math.random()*n),pa=n=>(n/10).toFixed(1).replace('.',',')
+  const drift=(rand(2)?1:-1)*(3+rand(10)),start=4+rand(12),mid=-15-rand(21)
+  const values=Array.from({length:24},(_,i)=>mid+(i>=start&&i<start+5?[1,0,-1,1,-1][i-start]:(i%2?1:-1)*(4+rand(7))))
+  let step=0,trim=0,cables=[0,0],idx=0,tries=0
+  const ports=['frei','Raum','Außen']
+  const instructions=[
+    'Beide Eingänge liegen am gleichen Referenzdruck. Korrigiere den simulierten Sensorversatz, bis die Anzeige 0,0 Pa beträgt.',
+    'Gesucht ist Raumdruck minus Außendruck. Tippe auf die beiden Buchsen, um die Leitungen zuzuordnen. Das Gerät berechnet P+ minus P−.',
+    'Verschiebe das Messfenster. Finde fünf aufeinanderfolgende Werte mit höchstens 0,2 Pa Spannweite und gib ihren Mittelwert ein.',
+    'Die Messkette ist geprüft. Der negative Mittelwert zeigt im Modell: Der Druck im Raum ist niedriger als draußen. Daraus allein folgt keine Betriebsfreigabe.'
+  ]
+  function draw(){
+    root.innerHTML=`<style>#mlLab input{box-sizing:border-box;width:100%;padding:12px;border-radius:8px;font:inherit;accent-color:#ffb15e}#mlLab output{display:block;text-align:center;padding:15px;background:#08222c;border-radius:12px}#mlLab article button:not(.primary){background:#214554;color:#fff}#mlLab .mlPair{display:grid;grid-template-columns:1fr 1fr;gap:8px}#mlLab svg{max-height:264px}#mlLab .mlRead{font:15px monospace;text-align:center;padding:10px 0}</style>
+    <div id="mlLab"><h1>Messlabor</h1><p>Virtueller Prüfstand · Keine Anleitung für reale Anlagen</p>
+    <div class="grid"><article><small>DRUCKMESSGERÄT &nbsp; / &nbsp; ${['REFERENZ','ANSCHLÜSSE','AUFZEICHNUNG','BEFUND'][step]}</small>
+    <h2>${['Nullpunkt einstellen','Messwege verbinden','Ruhephase finden','Messung gesichert'][step]}</h2>
+    ${step<2?'<output id="mlDial" aria-live="polite"></output><div id="mlArt"></div>':''}
+    ${step===0?'<label for="mlTrim">Korrektur in Pa</label><input id="mlTrim" type="range" min="-15" max="15" value="0"><div class="mlPair"><button id="mlLeft">− 0,1 Pa</button><button id="mlRight">+ 0,1 Pa</button></div>':''}
+    ${step===1?'<div class="mlPair"><button id="mlPlus"></button><button id="mlMinus"></button></div>':''}
+    ${step>=2?'<div id="mlPlot"></div><div class="mlRead" id="mlRange"></div>':''}
+    ${step===2?'<label for="mlWindow">Start des Messfensters</label><input id="mlWindow" type="range" min="0" max="19" value="0"><div class="mlPair"><button id="mlLeft">← Früher</button><button id="mlRight">Später →</button></div><p><label for="mlMean">Mittelwert in Pa mit Vorzeichen</label><input type="text" id="mlMean" placeholder="z. B. −1,2" autocomplete="off"></p>':''}
+    ${step===3?'<output>'+pa(mid)+' Pa</output>':''}
+    <button class="primary" id="mlNext">${['Nullpunkt bestätigen','Verbindung testen','Messfenster sichern','Neue Messreihe'][step]}</button></article>
+    <aside><small>${step===3?'ABGESCHLOSSEN':'SCHRITT '+(step+1)+' / 3'}</small><p>${instructions[step]}</p><p class="note" role="status" id="mlMsg"></p>
+    <p>${['Der Korrekturwert wird zur Anzeige addiert.','Im Modell liegen beide Messpunkte auf unterschiedlichen Druckniveaus.','Spielregel: Spannweite = höchster minus niedrigster Wert. Die 0,2 Pa sind kein gesetzlicher Grenzwert.','Korrektur: '+pa(trim)+' Pa. P+ Raum, P− Außen. Werte '+(idx+1)+' bis '+(idx+5)+'. Fehlversuche: '+tries+'.'][step]}</p>
+    <button id="mlHome">Zur Übersicht</button></aside></div></div>`
+    get('Home').onclick=home
+    if(step===0||step===2){
+      const slider=get(step?'Window':'Trim')
+      slider.oninput=()=>{if(step){idx=+slider.value;get('Mean').value=''}else trim=+slider.value;update()}
+      get('Left').onclick=()=>{slider.stepDown();slider.oninput()}
+      get('Right').onclick=()=>{slider.stepUp();slider.oninput()}
+    }
+    if(step===1)['Plus','Minus'].forEach((p,i)=>get(p).onclick=()=>{cables[i]=(cables[i]+1)%3;update()})
+    get('Next').onclick=()=>{
+      if(step===3)return messlabor()
+      function fail(text){tries++;get('Msg').textContent=text;get('Msg').scrollIntoView({block:'nearest'})}
+      if(!step&&drift+trim)return fail('Restabweichung: '+pa(drift+trim)+' Pa. Korrigiere in die Gegenrichtung.')
+      if(step===1&&(cables[0]!==1||cables[1]!==2))return fail(!cables[0]||!cables[1]?'Eine Leitung fehlt.':cables[0]===cables[1]?'Beide Eingänge messen denselben Ort.':'Das Vorzeichen ist vertauscht. Welche Größe steht vor dem Minuszeichen?')
+      if(step===2){
+        if(idx!==start)return fail('Noch zu starke Schwankungen. Suche ein nahezu waagerechtes Kurvenstück.')
+        const n=get('Mean').value.trim().replace(',','.').replace('−','-')
+        if(!/^-?\d+(\.\d+)?$/.test(n)||Math.abs(Number(n)*10-mid)>0.001)return fail('Das Fenster passt. Addiere die fünf Werte mit Vorzeichen und teile die Summe durch fünf.')
+        bonus('labor')
+      }
+      step++;draw()
+    }
+    update();window.scrollTo(0,0)
+  }
+  function update(){
+    get('Msg').textContent=''
+    if(step===0){
+      get('Dial').textContent=pa(drift+trim)+' Pa'
+      get('Art').innerHTML='<p class="mlRead">Korrektur: '+pa(trim)+' Pa</p>'
+    }else if(step===1){
+      get('Plus').textContent='P+ · '+ports[cables[0]]
+      get('Minus').textContent='P− · '+ports[cables[1]]
+      get('Dial').textContent=cables.includes(0)?'— Pa':pa((cables[1]-cables[0])*mid)+' Pa'
+      get('Art').innerHTML=`<svg viewBox="0 0 360 142" aria-hidden="true"><g fill="white" text-anchor="middle" font-size="16"><text x="90" y="24">Raum</text><text x="270" y="24">Außen</text></g>${cables.map((c,i)=>{let x=90+180*i;return '<circle cx="'+x+'" cy="38" r="6" fill="white"/><path stroke="'+(i?'#ffb15e':'#8bf0d5')+'" stroke-width="5" fill="none" d="M'+x+' 135 Q'+x+' 94 '+(c?90+(c-1)*180:x)+' '+(c?38:106)+'"/>'}).join('')}</svg>`
+    }else{
+      const y=n=>80-(n-mid)*6,part=values.slice(idx,idx+5)
+      get('Plot').innerHTML=`<svg viewBox="0 0 366 165" aria-label="Messreihe mit fünf hervorgehobenen Werten"><rect x="${4+idx*15}" y="4" width="73" height="152" fill="#ffb15e" opacity=".23"/><polyline fill="none" stroke="#8bf0d5" stroke-width="2" points="${values.map((n,i)=>(11+i*15)+','+y(n)).join(' ')}"/>${part.map((n,i)=>'<circle cx="'+(11+(idx+i)*15)+'" cy="'+y(n)+'" r="4" fill="#ffb15e"/>').join('')}</svg>`
+      get('Range').textContent='Nr. '+(idx+1)+'–'+(idx+5)+' · '+part.map(pa).join(' / ')+' Pa · Spannweite '+pa(Math.max(...part)-Math.min(...part))+' Pa'
+    }
+  }
+  draw()
+}
+
+function possible(){return deck.filter(k=>rows.every(r=>model(r,k)===model(r,target)))}
+function missing(){return target.filter(k=>!rows.some(r=>model(r,target)!==model(r)&&model(r,target)!==model(r,target.filter(m=>m!==k))))}
+function ready(){return rows.length>=2&&possible().length===1&&!missing().length}
 function paint(){
  let [h,b,f,z]=state
- el('count').textContent=rows.length+' Messungen'
- el('pane').setAttribute('d','M37 219 L'+(37+f*32)+' 150')
- el('flows').innerHTML=[h&&'M270 201V97H509',b&&'M430 161H512',f&&'M6 180H90',z&&'M6 250H90'].map((d,j)=>d?'<path class="air" stroke="'+(j<2?'#ffb15e':'#8bf0d5')+'" d="'+d+'"/>':'').join('')
- el('controls').innerHTML=['Haube · '+h+'/2','Bad · '+(b?'an':'aus'),'Fenster · '+(f?'offen':'zu'),'Klappe · '+(z?'offen':'zu')].map((t,j)=>'<button class="'+(state[j]?'on':'')+'" onclick="change('+j+')">'+t+'</button>').join('')
+ el('scene').innerHTML=wohnung(state)
+ if(stage<0)return
+ el('controls').innerHTML=['Haube · '+h+'/2','Bad · '+(b?'an':'aus'),'Fenster · '+(f?'offen':'zu'),'Klappe · '+(z?'offen':'zu')].map((t,j)=>'<button aria-pressed="'+!!state[j]+'" class="'+(state[j]?'on':'')+'" onclick="change('+j+')">'+t+'</button>').join('')
  el('ref').textContent='Soll '+fmt(model(state))+' Pa'
- el('reading').textContent=rows.some(r=>String(r)===String(state))?fmt(model(state,target))+' Pa':'— Pa'
- el('journal').innerHTML='<table><tr><th>H B F Z</th><th>Soll</th><th>Ist</th><th>Δ Pa</th></tr>'+rows.map(r=>'<tr><td>'+r.join(' ')+'</td><td>'+fmt(model(r))+'</td><td>'+fmt(model(r,target))+'</td><td>'+fmt(model(r,target)-model(r))+'</td></tr>').join('')+'</table>'}
-function change(j){state[j]=(state[j]+1)%(j?2:3);paint();el('controls').children[j].focus()}
+ el('reading').textContent=(repair?verified:rows).some(r=>String(r)===String(state))?fmt(model(state,repair?[]:target))+' Pa':'— Pa'
+ el('count').textContent=repair?("Ziel H B F Z: "+rows[verified.length]?.join(" ")):rows.length+' Messungen'
+}
+function change(j){if(done&&stage>=0)return;state[j]=(state[j]+1)%(j?2:3);paint()}
 function measure(){
- if(done){el('hint').textContent='Akte abgeschlossen. Öffne den nächsten Einsatz.';return}
+ if(done)return
+ if(repair){
+ let r=rows[verified.length]
+ if(String(state)!==String(r)){el('hint').textContent='Stelle zuerst H B F Z = '+r.join(' ')+' ein.';return}
+ verified.push(r);paint()
+ if(verified.length===rows.length)return finish()
+ return promptVerify()}
  if(rows.some(r=>String(r)===String(state))){el('hint').textContent='Schon erfasst. Ändere einen Schalter.';return}
- rows.push([...state]);paint()
- el('hint').textContent=possible().length===1&&rows.length>=2?'Eindeutige Spur! Erstelle den Werkstattauftrag.':'Noch '+possible().length+' mögliche Ursachen. Vergleiche die Werte mit den Spuren im Werkzeugkoffer.'}
+ rows.push([...state]);paint();el('journal').innerHTML=kurve(rows,target)
+ el('hint').textContent=ready()?'Eindeutig belegbar. Stelle deine Diagnose.':possible().length===1?'Noch fehlt eine Gegenprobe. Aktiviere auch bisher ungetestete Funktionen.':possible().length+' Befunde bleiben möglich.'
+ el('reply').textContent=''}
 function help(){
- if(done)return
- let a=possible();if(rows.length>=2&&a.length===1){el('hint').textContent='Vergleiche die Abweichungen mit den Fehlerbildern im Werkzeugkoffer.';return}
- let candidates=Array.from({length:24},(_,i)=>[i%3,Math.floor(i/3)%2,Math.floor(i/6)%2,Math.floor(i/12)]).filter(r=>!rows.some(t=>String(t)===String(r)))
- let info=r=>new Set(a.map(k=>model(r,k))).size
- candidates.sort((x,y)=>info(y)-info(x));tips=1;el('hint').textContent='Probiere H B F Z = '+candidates[0].join(' ')+'. Diese Stellung trennt möglichst viele Fehlerbilder.'}
+ if(ready()){el('hint').textContent='Du hast genügend Belege. Vergleiche die Störungsbilder.';return}
+ let a=possible(),opts=configs.filter(r=>!rows.some(t=>String(t)===String(r)))
+ function gain(r){return new Set(a.map(k=>model(r,k))).size+missing().filter(k=>model(r,target)!==model(r)&&model(r,target)!==model(r,target.filter(m=>m!==k))).length}
+ opts.sort((x,y)=>gain(y)-gain(x));tips=1;el('tip').textContent='Weitere Spur (kostenlos)'
+ el('hint').textContent='Teste H B F Z = '+opts[0].join(' ')+'. Vergleiche die Abweichung mit der letzten Messung.'}
 function solve(){
- if(done)return
- let out=el('reply'),a=el('sel0').value,b=el('sel1').value
- if(rows.length<2||possible().length!==1){out.textContent='Noch nicht eindeutig belegt. Ergänze dein Messjournal.';return}
- if(!a||!b){out.textContent='Wähle Ursache und Maßnahme.';return}
- if(+a!==target||+b!==target){miss++;out.textContent=+a!==target?'Diese Ursache passt nicht zu allen Zeilen. Prüfe besonders die Schaltzustände mit Abweichung.':'Die Ursache stimmt. Welche Maßnahme prüft genau dieses Bauteil?';return}
- done=true;let points=Math.max(25,100-5*(rows.length-2)-10*tips-10*miss);score+=points
- el('rank').textContent=score+' Punkte'
- el('decision').innerHTML='<h2>Fall gelöst · +'+points+' P</h2><p><b>'+faults[target][0]+'</b><br>'+faults[target][1]+'</p><p>'+faults[target][2]+'. Anschließend die Messreihe unter gleichen Bedingungen wiederholen.</p><label>Mein Messbeleg<textarea placeholder="Welche Messzeilen stützen deinen Befund?"></textarea></label><p id=report></p><button onclick="print()">Einsatzbericht drucken</button><button class=primary onclick="next()">'+(stage===2?'Neue Schicht · '+score+'/300 P':'Nächster Einsatz →')+'</button>'
- el('decision').querySelector('textarea').oninput=e=>el('report').textContent=e.target.value
- el('hint').textContent='Simulation abgeschlossen · keine Betriebsfreigabe.'}
-function next(){stage=(stage+1)%3;if(!stage)score=0;begin()}
-begin()</script></html>
+ if(!ready()){el('reply').textContent='Erst zwei verschiedene Messungen, ein eindeutiger Befund und eine sichtbare Abweichung für jeden tatsächlichen Fehler.';return}
+ let choice=[...el('decision').querySelectorAll('input:checked')].map(c=>+c.value)
+ if(String(choice)!==String(target)){miss++;let mismatch=rows.findIndex(r=>model(r,choice)!==model(r,target));el('reply').textContent=mismatch<0?'Diese Kombination passt nicht zur Fehlerzahl der Akte.':'Deine Vermutung ergibt in Zeile '+(mismatch+1)+' einen Wert von '+fmt(model(rows[mismatch],choice))+' Pa. Prüfe den Unterschied.';return}
+ el('decision').innerHTML='<h2>Befund bestätigt</h2>'+findings()+'<button class=primary onclick="verify()">Nachprüfung simulieren →</button>'}
+function findings(){return target.map(k=>'<p><b>'+faults[k][0]+'</b><br>'+faults[k][2]+'.</p>').join('')||'Keine der modellierten Störungen nachweisbar. Keine allgemeine Freigabe.'}
+function verify(){repair=true;el('tip').hidden=true;el('decision').innerHTML='<h2>Nachprüfung</h2>Die Werkstatt hat den Sollzustand simuliert. Wiederhole die Messreihe unter denselben Bedingungen.';paint();promptVerify();el('scene').scrollIntoView()}
+function promptVerify(){let r=rows[verified.length];let msg='Gegenprobe '+(verified.length+1)+'/'+rows.length+': H B F Z = '+r.join(' ');el('hint').textContent=msg;el('count').textContent=msg;el('ref').textContent='Soll '+fmt(model(state))+' Pa'}
+function finish(){
+ done=true;let pts=Math.max(25,100-5*Math.max(0,rows.length-3)-10*tips-10*miss);bonus(stage,pts)
+ el('app').innerHTML=header('AKTE '+code)+'<h1>'+cases[stage][0]+'</h1><h2>'+pts+' / 100 Punkte</h2><p>'+rows.length+' Messungen · '+miss+' Fehlversuche · '+tips+' Strategiehilfe</p><aside>'+findings()+'<h2>Prüfbericht · Simulation</h2><table><tr><th>H B F Z</th><th>Soll</th><th>Ist</th><th>Nachher</th></tr>'+rows.map(r=>'<tr><td>'+r.join(' ')+'</td><td>'+fmt(model(r))+'</td><td>'+fmt(model(r,target))+'</td><td>'+fmt(model(r))+'</td></tr>').join('')+'</table><small>Alle Werte in Pa. H Haube, B Bad, F Fenster, Z Klappe. Nachprüfung im Sollzustand, keine Betriebsfreigabe.</small><h2>Meine Begründung</h2><textarea rows=4 placeholder="Welche Messung war entscheidend? Was würde ich der Kundschaft erklären?" oninput="el(\'report\').textContent=this.value"></textarea><p id=report></p><button onclick="print()">Bericht drucken</button><button class=primary onclick="home()">Zum Revier</button></aside>';scrollTo(0,0)}
+home()</script></html>
