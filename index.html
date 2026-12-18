@@ -1,9 +1,55 @@
-<!doctype html><html lang=de><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Zugprobe • LF6</title>
+<!doctype html><html lang=de><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LULeb1amd6FwjYcuTJRUsmPI9SWXDouI+5gnsIvJ0J8='; script-src-attr 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; frame-src 'none'; worker-src 'none'"><meta name="referrer" content="no-referrer"><meta name=viewport content="width=device-width,initial-scale=1"><title>Zugprobe • LF6</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101e29;color:#f7f5e9;font:17px/1.5 system-ui}main{max-width:820px;margin:auto;padding:5vw 20px}header,.row{display:flex;justify-content:space-between;align-items:center;gap:12px}header,b,summary{color:#ffbf62}header{font-weight:bold;letter-spacing:1px}section,article{background:#203543;padding:22px;border-radius:20px;margin:18px 0}h1{font-size:clamp(32px,6vw,54px);line-height:1.04;margin:16px 0}h2{font-size:22px}button,input,label{display:block;width:100%;padding:14px;border:1px solid #536e7d;border-radius:12px;background:#172b38;color:white;font:inherit;margin:9px 0;text-align:left}button,summary,label{cursor:pointer}button:hover,label:has(:checked){border-color:#ffbf62;background:#334650}button.go{background:#ffbf62;color:#15232c;text-align:center;font-weight:bold}input[type=checkbox]{display:inline;width:20px;height:20px;vertical-align:middle;accent-color:#ffc064;margin:0 10px 0 0}small{display:block;color:#b9cdd5}progress{width:100%;accent-color:#5ae1c2}svg{width:100%;border-radius:16px}details{margin:16px 0}article{border-left:4px solid #ffbf62}article.ok{border-color:#5ae1c2}button:disabled{opacity:.5} @media print{body,small,b,header{color:black}button,details{display:none}article{break-inside:avoid}}
-@media(min-width:650px){.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid button{margin:0;padding:21px}.grid button:last-child{grid-column:span 2}}.grid button:hover{transform:translateY(-2px)}.grid button{transition:.18s}em{color:#68e0ca;font-style:normal;font-size:14px}summary{padding:8px}main{padding-top:24px}progress{height:10px}main{max-width:940px}a{color:#69e1bd}.cases{display:flex;gap:8px}.cases button{text-align:center;padding:11px 3px;font-size:clamp(12px,3vw,17px)}.cases em{font-weight:bold;display:block}.grid button:last-child{grid-column:auto}header{border-bottom:1px solid #37515a;padding-bottom:14px}body{background:linear-gradient(160deg,#102f39,#0c1924);min-height:100vh}button:focus-visible{outline:3px solid #69e1bd}button.go{text-align:center} @media print{body{background:white}section,article{background:none;color:black}} </style><main><header>ZUGPROBE / LF 06 <span id=x></span></header><div id=v></div></main><script>
+@media(min-width:650px){.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid button{margin:0;padding:21px}.grid button:last-child{grid-column:span 2}}.grid button:hover{transform:translateY(-2px)}.grid button{transition:.18s}em{color:#68e0ca;font-style:normal;font-size:14px}summary{padding:8px}main{padding-top:24px}progress{height:10px}main{max-width:940px}a{color:#69e1bd}.cases{display:flex;gap:8px}.cases button{text-align:center;padding:11px 3px;font-size:clamp(12px,3vw,17px)}.cases em{font-weight:bold;display:block}.grid button:last-child{grid-column:auto}header{border-bottom:1px solid #37515a;padding-bottom:14px}body{background:linear-gradient(160deg,#102f39,#0c1924);min-height:100vh}button:focus-visible{outline:3px solid #69e1bd}button.go{text-align:center} @media print{body{background:white}section,article{background:none;color:black}} .privacy{margin:28px auto 0;background:#fffdf6;color:#153340;border-radius:12px;padding:14px;font:15px/1.5 system-ui}.privacy summary{cursor:pointer;font-weight:650}.privacy a{display:inline;background:none;box-shadow:none;border:none;border-radius:0;text-decoration:underline;color:#125269}.privacy button{color:#153340;background:#f8dfc7}@media print{.privacy{display:none}}</style><main><header>ZUGPROBE / LF 06 <span id=x></span></header><div id=v></div><details class="privacy"><summary>Datenschutz &amp; Spielstände</summary><p>Die Seiten laufen auf GitHub Pages. GitHub protokolliert beim Aufruf IP-Adressen zu Sicherheitszwecken. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages" rel="noreferrer">Hinweise von GitHub</a></p><p>Kein Login, keine Analyse-Dienste. Die Spiele speichern Punkte und Lernfortschritt lokal in diesem Browser, nicht auf einem Klassenserver. Andere Personen im selben Browserprofil können diese sehen. Verwende keine persönlichen Angaben. Bei externen Links gelten die Hinweise der Zielseite.</p><button type="button" id="clearScore">Spielstand dieses Spiels löschen</button><p id="clearResult" role="status"></p></details></main><script>
+document.addEventListener('submit',e=>{
+ const form=e.target
+ if(!form.hasAttribute('data-form'))return
+ e.preventDefault()
+ if(form.dataset.form==='check')check();else if(form.dataset.form==='fallAntwort')fallAntwort(form.elements.wert.value)
+})
+document.addEventListener('keydown',e=>{
+ const pin=e.target.closest('[data-key]')
+ if(!pin||!['Enter',' '].includes(e.key))return
+ e.preventDefault()
+ if(!e.repeat){pin.dispatchEvent(new MouseEvent('click',{bubbles:true}));if(pin.id)document.getElementById(pin.id)?.focus()}
+})
+
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('[data-act]')
+ if(!btn)return
+ const action=btn.dataset.act
+ if(action.startsWith('scroll:'))return document.getElementById(action.slice(7))?.scrollIntoView({block:action==='scroll:luftboard'?'center':'start'})
+ const match=/^([A-Za-z]+)\(([0-9,]*)\)$/.exec(action)
+ if(!match)return
+ const args=match[2]?match[2].split(',').map(Number):[]
+ const actions={home,print:()=>window.print(),fall,labor,start,draw,fallAntwort,nextFall(){fallStand.step++;fallStand.tries=0;fallSeite()}}
+ if(Object.hasOwn(actions,match[1]))actions[match[1]](...args)
+})
+
+function storedGame(key){
+try{
+ const raw=localStorage.getItem(key)
+ if(!raw||raw.length>32000)return {}
+ const obj=JSON.parse(raw)
+ return obj&&typeof obj==='object'&&!Array.isArray(obj)?obj:{}
+}catch{return {}}
+}
+function validMap(obj,keys,test){
+ return Object.fromEntries(Object.entries(obj&&typeof obj==='object'&&!Array.isArray(obj)?obj:{}).filter(([k,v])=>keys.test(k)&&test(v)))
+}
+const scoreOK=v=>Number.isInteger(v)&&v>=0&&v<=100
+document.getElementById('clearScore').onclick=()=>{
+ if(!confirm('Nur den lokalen Fortschritt dieses Spiels löschen und neu starten? Ungesicherte Eingaben gehen verloren.'))return
+ try{localStorage.removeItem('zug6');location.reload()}catch{document.getElementById('clearResult').textContent='Speicher nicht zugänglich.'}
+}
+
 let data={}
-try{data=JSON.parse(localStorage.zug6||'{}')}catch{}
+data=storedGame('zug6')
+data.xp=Number.isSafeInteger(data.xp)&&data.xp>=0&&data.xp<=1e9?data.xp:0
+data.best=validMap(data.best,/^[0-6]$/,scoreOK)
+data.badges=validMap(data.badges,/^(labor|fall[012])$/,v=>v===1)
+for(const field of ['errors','seen'])data[field]=validMap(data[field],/^[0-9]{1,3}$/,v=>v===true)
 let xp=data.xp||0,errors=data.errors||{},list,i,log,mode
 const bank=`Was kann bei zu wenig Zuluft passieren?|Unterdruck im Raum;Abgasaustritt;CO-Gefahr|Höhere Nennleistung|Die Haube führt Luft ab. Fehlende Nachströmung kann den Abgasweg umkehren.
 Welche Geräte führen Luft ins Freie ab?|Badlüfter mit Außenkanal;Ablufttrockner|Umlufthaube;Standventilator|Entscheidend ist der Lufttransport über die Gebäudegrenze.
@@ -67,9 +113,9 @@ let names=['Küchenabluft','Messfehler','Feuchteschutz']
 show(`<div class=row><h1>Dein Kehrbezirk</h1><b>${Object.keys(badges).length}/4 Abzeichen</b></div>
 <small>Wähle einen Einsatz im Revier. Jeder erste Erfolg bringt 50 XP.</small>
 <div style="margin-top:15px">${karte()}</div>
-<div class=cases>${names.map((n,j)=>'<button onclick="fall('+j+')"><em>'+(badges['fall'+j]?'✓':'0'+(j+1))+'</em> '+n+'</button>').join('')}</div>
-<button class=go onclick="labor()">${badges.labor?'✓ ':''}Fensterlabor öffnen →</button>
-<h2>Training</h2><div class=grid>${[0,1,5,6,3,4].map(j=>'<button onclick="start('+j+')"><b>'+[...modes,'NRW-Rechtscheck','Bescheid oder Buch?'][j]+'</b><small>'+['8 aus '+bank.length+' Fragen','10 Aufgaben · Buchmodell','','Offen: '+Object.keys(errors).length,'15 Fragen + 3 Rechnungen','§ 3 und § 4 unterscheiden','Produktvorgabe vergleichen'][j]+'</small><em>'+(best[j]?'Rekord '+best[j]+' %':'Start →')+'</em></button>').join('')}</div>
+<div class=cases>${names.map((n,j)=>'<button data-act="fall('+j+')"><em>'+(badges['fall'+j]?'✓':'0'+(j+1))+'</em> '+n+'</button>').join('')}</div>
+<button class=go data-act="labor()">${badges.labor?'✓ ':''}Fensterlabor öffnen →</button>
+<h2>Training</h2><div class=grid>${[0,1,5,6,3,4].map(j=>'<button data-act="start('+j+')"><b>'+[...modes,'NRW-Rechtscheck','Bescheid oder Buch?'][j]+'</b><small>'+['8 aus '+bank.length+' Fragen','10 Aufgaben · Buchmodell','','Offen: '+Object.keys(errors).length,'15 Fragen + 3 Rechnungen','§ 3 und § 4 unterscheiden','Produktvorgabe vergleichen'][j]+'</small><em>'+(best[j]?'Rekord '+best[j]+' %':'Start →')+'</em></button>').join('')}</div>
 <section><b>Dein Lernstand</b><p>${bank.filter((_,k)=>seen[quiz(k).id]).length} von ${bank.length} Wissensfragen zuletzt richtig · ${calc().filter(l=>seen[l.id]).length}/10 Rechenziele</p><progress max=100 value="${xp%100}"></progress><small>Noch ${100-xp%100} XP bis zum nächsten Level. Lokal im Browser gespeichert.</small></section>
 ${sources}<small>LF 6 · Übung für Schornsteinfeger · keine Anlagenfreigabe</small>`)}
 const lawStart=bank.length
@@ -89,9 +135,9 @@ return [{q:'NRW § 3 Abs. 3 · Geschlossene raumluftabhängige Feuerstätten mit
 modes.push('NRW-Rechtscheck','Bescheid oder Buch?')
 function start(j){let b=mix(bank.map((_,k)=>quiz(k))),c=calc();mode=j;streak=0;i=0;log=[]
 list=[b.slice(0,8),c,mission(),b.concat(c,special(),mission().filter(a=>a.id>=40)).filter(a=>errors[a.id]),b.slice(0,15).concat(c[2],c[5],c[8]),b.filter(a=>a.id>=lawStart+50).concat(special()[0]),special().slice(1)][j];draw()}
-function draw(){if(i===list.length){if(i){best[mode]=Math.max(best[mode]||0,Math.round(100*log.filter(l=>l.ok).length/i));save()}show('<h1>'+log.filter(l=>l.ok).length+' / '+i+' Treffer</h1>'+(mode===2?'<h2>Prüfbericht · Familie Berger</h2>':'')+(i?log.map(l=>l.html).join('')+'<button onclick="print()">Auswertung drucken</button>':'Keine offenen Fehler.')+(Object.keys(errors).length?'<button onclick="start(3)">Offene Fehler üben →</button>':'')+'<button class=go onclick="home()">Zur Übersicht</button>');return}
+function draw(){if(i===list.length){if(i){best[mode]=Math.max(best[mode]||0,Math.round(100*log.filter(l=>l.ok).length/i));save()}show('<h1>'+log.filter(l=>l.ok).length+' / '+i+' Treffer</h1>'+(mode===2?'<h2>Prüfbericht · Familie Berger</h2>':'')+(i?log.map(l=>l.html).join('')+'<button data-act="print()">Auswertung drucken</button>':'Keine offenen Fehler.')+(Object.keys(errors).length?'<button data-act="start(3)">Offene Fehler üben →</button>':'')+'<button class=go data-act="home()">Zur Übersicht</button>');return}
 let l=list[i]
-show('<div class=row><b>'+modes[mode]+'</b><div><button onclick="home()">Beenden</button></div></div><progress value="'+i+'" max="'+list.length+'"></progress><section><small>Aufgabe '+(i+1)+' von '+list.length+'</small><small>'+(l.id>=20&&l.id<40?'Buchmodell · kein Praxisnachweis':'')+'</small><h2>'+l.q+'</h2><form onsubmit="check();return false">'+(l.o?'Alle zutreffenden Antworten wählen.'+l.o.map((t,k)=>'<label><input type=checkbox value="'+k+'">'+t+'</label>').join(''):'Ergebnis in '+l.unit+'<input required inputmode=decimal aria-label="Ergebnis">')+'<button class=go>'+(mode===4?'Abgeben':'Prüfen')+'</button></form></section><details><summary>Formelhilfe · nur Buchmodell</summary>Bedarf: kW × 1,6 + Abluft. Gesamtleistung: kW + Abluft / 1,6. Mindestvolumen: Gesamtleistung × 4. Angebot: Volumen × Luftwechsel. Über 50 kW: A = 150 + 2 × (anzusetzende Leistung − 50) in cm². Bei separater Versorgung nur Abluft / 1,6 ansetzen. Fensterfläche = 1,5 × A. Spalt = Fensterfläche / (Breite + Höhe), Maße in cm.</details>')}
+show('<div class=row><b>'+modes[mode]+'</b><div><button data-act="home()">Beenden</button></div></div><progress value="'+i+'" max="'+list.length+'"></progress><section><small>Aufgabe '+(i+1)+' von '+list.length+'</small><small>'+(l.id>=20&&l.id<40?'Buchmodell · kein Praxisnachweis':'')+'</small><h2>'+l.q+'</h2><form data-form="check">'+(l.o?'Alle zutreffenden Antworten wählen.'+l.o.map((t,k)=>'<label><input type=checkbox value="'+k+'">'+t+'</label>').join(''):'Ergebnis in '+l.unit+'<input maxlength="20" autocomplete="off" required inputmode=decimal aria-label="Ergebnis">')+'<button class=go>'+(mode===4?'Abgeben':'Prüfen')+'</button></form></section><details><summary>Formelhilfe · nur Buchmodell</summary>Bedarf: kW × 1,6 + Abluft. Gesamtleistung: kW + Abluft / 1,6. Mindestvolumen: Gesamtleistung × 4. Angebot: Volumen × Luftwechsel. Über 50 kW: A = 150 + 2 × (anzusetzende Leistung − 50) in cm². Bei separater Versorgung nur Abluft / 1,6 ansetzen. Fensterfläche = 1,5 × A. Spalt = Fensterfläche / (Breite + Höhe), Maße in cm.</details>')}
 function check(){let l=list[i],a=l.o?Array.from(document.querySelectorAll(':checked'),e=>l.o[e.value]):document.querySelector('input').value.trim().replace(',','.')
 if(!a.length||(!l.o&&!/^\d+(\.\d+)?$/.test(a)))return alert('Bitte Antwort auswählen oder Zahl eingeben.')
 let ok=l.o?a.length===l.a.length&&a.every(t=>l.a.includes(t)):Math.abs(Number(a)-l.a)<.001
@@ -99,7 +145,7 @@ if(ok){xp+=10;streak++;seen[l.id]=true;delete errors[l.id]}else{streak=0;errors[
 save()
 let html='<article class="'+(ok?'ok':'')+'"><b>'+(ok?'Richtig +10 XP · Serie: '+streak:'Noch nicht richtig')+'</b><p>'+l.q+'</p>Deine Antwort: '+(l.o?a.join('; '):a+' '+l.unit)+'<p>Lösung: '+(l.o?l.a.join('; '):Number(l.a.toFixed(3)).toLocaleString('de')+' '+l.unit)+'</p>'+l.e+(!ok&&l.o?l.o.filter(t=>a.includes(t)!==l.a.includes(t)).map(t=>'<small>'+(a.includes(t)?'Falsch gewählt: ':'Übersehen: ')+t+'</small>').join(''):'')+'</article>'
 log.push({ok,html});i++
-if(mode===4)draw();else show(html+'<button class=go onclick="draw()">'+(i===list.length?'Auswertung':'Weiter')+'</button>')}
+if(mode===4)draw();else show(html+'<button class=go data-act="draw()">'+(i===list.length?'Auswertung':'Weiter')+'</button>')}
 
 function karte(){
  const rep=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
@@ -108,7 +154,7 @@ function karte(){
  <path fill="#102630" d="M0 0h${w}l3 ${h}h-${w+6}Z"/><path fill="#a15542" d="M${w-4} 0h4l3 ${h}h-7Z"/>
  <rect x="-3" y="-3" width="${w+6}" height="6" fill="#183440"/></g>`
  const windows=(x,y,c,r,w=12,h=19,g=15)=>rep(r,j=>rep(c,i=>`<g transform="translate(${x+i*(w+g)} ${y+j*(h+15)})"><rect x="-2" y="-2" width="${w+4}" height="${h+4}" fill="#132836"/><rect width="${w}" height="${h}" fill="${['#ffcd7b','#366375','#f49358','#376578','#315163'][(i*3+j*2+x)%5]}"/><path d="M0 ${h*.42}h${w}M${w/2} 0v${h}" stroke="#142c38" stroke-width="2"/></g>`))
- const place=(i,x,y)=>`<g transform="translate(${x} ${y})" class="ruhrPin" role="button" aria-label="Einsatz ${i+1}" tabindex="0" onclick="fall(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();fall(${i})}">
+ const place=(i,x,y)=>`<g transform="translate(${x} ${y})" class="ruhrPin" role="button" aria-label="Einsatz ${i+1}" tabindex="0" data-act="fall(${i})" data-key="1">
  <circle fill="transparent" r="52"/><path d="M-14 21L0 43 14 21" fill="#152d39"/><circle r="33" fill="#102630" stroke="#ffedbd" stroke-width="2"/><circle r="26" fill="#69e1bd"/><text text-anchor="middle" y="12" font-family="system-ui,sans-serif" font-weight="850" fill="#102630" font-size="35">${i+1}</text></g>`
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" role="group" aria-label="Einsatzkarte im Ruhrgebiet" style="display:block;width:100%;height:auto;border-radius:20px">
  <style>
@@ -164,7 +210,7 @@ function labor(labRound=0){
   #labPanel .labLine{display:flex;justify-content:space-between;align-items:center;gap:6px}
   #labPanel details{margin:16px 0}#labPanel summary{cursor:pointer}
   </style>
-  <button onclick="home()">← Übersicht</button>
+  <button data-act="home()">← Übersicht</button>
   <small>KIPPSPALT-LABOR &nbsp; ${labRound+1} / 3</small>
   <h2>${['Familie Berger','Neues Fenster, stärkere Haube','Ein Fenster für beide'][labRound]}</h2>
   <p>Die Haube fördert maximal <strong>${flow} m³/h</strong>. ${p?'Das Fenster muss jetzt zusätzlich den Luftbedarf des 8-kW-Ofens abdecken.':'Der Ofen wird separat versorgt.'} Der Kontakt schaltet bisher bei ${s0} mm.</p>
@@ -217,7 +263,7 @@ function labor(labRound=0){
     $('Slider').disabled=true
     $('Test').hidden=true
     $('Test').style.display='none'
-    $('Feedback').innerHTML=`<strong>Genau! ${minimum} mm.</strong><p>${flow} / 1,6${p?' + 8':''} = ${fmt(flow/1.6+p)} kW. Aus ${fmt(area)} cm² werden ${fmt(target)} cm². Geteilt durch ${b+h} cm ergibt das ca. ${fmt(target*10/(b+h))} mm.</p>Bei ${s0} mm wäre die Öffnung rechnerisch ${s0>=minimum?'ausreichend':'zu klein'}.<button class="labMain" onclick="${labRound===2?'home()':'labor('+(labRound+1)+')'}">${labRound===2?'Labor abgeschlossen → Übersicht':'Nächster Versuch →'}</button>`
+    $('Feedback').innerHTML=`<strong>Genau! ${minimum} mm.</strong><p>${flow} / 1,6${p?' + 8':''} = ${fmt(flow/1.6+p)} kW. Aus ${fmt(area)} cm² werden ${fmt(target)} cm². Geteilt durch ${b+h} cm ergibt das ca. ${fmt(target*10/(b+h))} mm.</p>Bei ${s0} mm wäre die Öffnung rechnerisch ${s0>=minimum?'ausreichend':'zu klein'}.<button class="labMain" data-act="${labRound===2?'home()':'labor('+(labRound+1)+')'}">${labRound===2?'Labor abgeschlossen → Übersicht':'Nächster Versuch →'}</button>`
     if(labRound===2)award('labor')
   }
 }
@@ -279,15 +325,15 @@ function fall(j){
 function fallSeite(){
   const {j,step,log}=fallStand,f=fallAkten[j],s=f.steps[step]
   const docs=f.docs.map(([title,text])=>'<p><b>'+title+'</b><br>'+text+'</p>').join('')
-  const bar='<button onclick="home()">← Zur Karte</button>'
+  const bar='<button data-act="home()">← Zur Karte</button>'
   if(!s){
     award('fall'+j)
-    show('<h1>Prüfbericht</h1><h2>'+f.name+' · '+f.title+'</h2><p>Unterrichtssimulation – kein amtlicher Nachweis.</p>'+docs+'<h2>Ergebnisse und Empfehlung</h2>'+log.map((r,k)=>'<p><strong>'+(k+1)+'.</strong> '+r.text+'</p>').join('')+'<small>Im ersten Versuch richtig: '+log.filter(r=>!r.tries).length+' von '+log.length+'</small><button class="go" onclick="window.print()">Bericht drucken / PDF</button>'+bar)
+    show('<h1>Prüfbericht</h1><h2>'+f.name+' · '+f.title+'</h2><p>Unterrichtssimulation – kein amtlicher Nachweis.</p>'+docs+'<h2>Ergebnisse und Empfehlung</h2>'+log.map((r,k)=>'<p><strong>'+(k+1)+'.</strong> '+r.text+'</p>').join('')+'<small>Im ersten Versuch richtig: '+log.filter(r=>!r.tries).length+' von '+log.length+'</small><button class="go" data-act="print()">Bericht drucken / PDF</button>'+bar)
     return
   }
   const nums=typeof s[1]==='number',options=[1,2,3]
   for(let n=2;n>0;n--){const k=Math.floor(Math.random()*(n+1));[options[k],options[n]]=[options[n],options[k]]}
-  const prompt=nums?'<form onsubmit="fallAntwort(this.elements.wert.value);return false"><label>Ergebnis in '+s[2]+'<input name="wert" required inputmode="decimal" autocomplete="off"></label><button class="go">Prüfen</button></form>':options.map(k=>'<button onclick="fallAntwort('+k+')">'+s[k]+'</button>').join('')
+  const prompt=nums?'<form data-form="fallAntwort"><label>Ergebnis in '+s[2]+'<input maxlength="20" autocomplete="off" name="wert" required inputmode="decimal"></label><button class="go">Prüfen</button></form>':options.map(k=>'<button data-act="fallAntwort('+k+')">'+s[k]+'</button>').join('')
   show(bar+'<small>Einsatz 0'+(j+1)+' · '+f.name+'</small><h2>'+f.title+'</h2><p>'+f.brief+'</p><details open><summary>Unterlagen anzeigen / ausblenden</summary>'+docs+'</details><section id="fallBox"><small>Schritt '+(step+1)+' von '+f.steps.length+' · Unterrichtsmodell</small><h2>'+s[0]+'</h2>'+prompt+'<div role="status" id="fallFeedback"></div></section>')
   if(step) document.getElementById('fallBox').scrollIntoView({block:'nearest'})
 }
@@ -302,7 +348,7 @@ function fallAntwort(value){
   }
   state.log.push({text:s.at(-1),tries:state.tries})
   const box=document.getElementById('fallBox')
-  box.innerHTML='<b>Richtig · Schritt '+(state.step+1)+'</b><p>'+s.at(-1)+'</p><button class="go" onclick="fallStand.step++;fallStand.tries=0;fallSeite()">'+(state.log.length===fallAkten[state.j].steps.length?'Prüfbericht erstellen':'Zum nächsten Schritt')+'</button>'
+  box.innerHTML='<b>Richtig · Schritt '+(state.step+1)+'</b><p>'+s.at(-1)+'</p><button class="go" data-act="nextFall()">'+(state.log.length===fallAkten[state.j].steps.length?'Prüfbericht erstellen':'Zum nächsten Schritt')+'</button>'
   box.querySelector('button').focus()
 }
 
